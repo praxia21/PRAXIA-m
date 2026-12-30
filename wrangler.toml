@@ -1,0 +1,8 @@
+name = "praxi-bot"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "CERT_BUCKET"
+bucket_name = "praxi-certificates"
