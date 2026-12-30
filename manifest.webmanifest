@@ -1,0 +1,18 @@
+{
+  "name": "PRAXI by PRAXIA",
+  "short_name": "PRAXI",
+  "description": "8-week AI-assisted hybrid coding cohort built for students with low-data task briefs and live debugging.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090914",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "./logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
