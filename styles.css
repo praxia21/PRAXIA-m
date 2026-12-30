@@ -720,3 +720,153 @@ button:disabled {
 .legal-stack p {
   margin-bottom: 0;
 }
+/* PRAXI AI ASSISTANT & CERTIFICATE UPLOAD */
+
+.praxi-bot {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 30;
+  font-size: 14px;
+}
+
+.praxi-bot-toggle {
+  min-height: 46px;
+  padding: 10px 16px;
+  border: 1px solid #8b5cf680;
+  border-radius: 999px;
+  background: #7c3aed;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 26px #00000066;
+}
+
+.praxi-bot-panel {
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(560px, calc(100dvh - 88px));
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #ffffff26;
+  border-radius: 16px;
+  background: #121222;
+  overflow: hidden;
+  box-shadow: 0 18px 42px #00000088;
+}
+
+.praxi-bot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid #ffffff1a;
+}
+
+.praxi-bot-head strong,
+.praxi-bot-head small {
+  display: block;
+}
+
+.praxi-bot-head small {
+  color: #a1a1b5;
+  font-size: 12px;
+}
+
+.praxi-bot-close {
+  border: 0;
+  background: transparent;
+  color: #f8fafc;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.praxi-bot-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid #ffffff1a;
+}
+
+.praxi-bot-tabs button {
+  padding: 9px;
+  border: 0;
+  background: transparent;
+  color: #a1a1b5;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.praxi-bot-tabs button[aria-selected="true"] {
+  color: #ffffff;
+  border-bottom: 2px solid #8b5cf6;
+}
+
+.praxi-bot-body {
+  padding: 12px;
+  overflow-y: auto;
+  display: grid;
+  gap: 10px;
+}
+
+.praxi-messages {
+  max-height: 280px;
+  overflow-y: auto;
+  display: grid;
+  gap: 8px;
+}
+
+.praxi-msg {
+  padding: 9px 11px;
+  border-radius: 10px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.praxi-msg.bot {
+  background: #1d1d34;
+  color: #e2e8f0;
+}
+
+.praxi-msg.user {
+  background: #7c3aed;
+  color: #ffffff;
+  justify-self: end;
+}
+
+.praxi-chat-form {
+  display: flex;
+  gap: 8px;
+}
+
+.praxi-cert-form {
+  display: grid;
+  gap: 9px;
+}
+.praxi-bot-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid #ffffff1a;
+}
+
+.praxi-verify-result {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #ffffff24;
+  background: #1d1d34;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.praxi-verify-result.valid {
+  border-color: #34d39980;
+  background: #064e3b55;
+  color: #ecfdf5;
+}
+
+.praxi-verify-result.invalid {
+  border-color: #f59e0b66;
+  background: #f59e0b18;
+  color: #fef3c7;
+}
