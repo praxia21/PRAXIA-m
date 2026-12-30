@@ -1,6 +1,6 @@
 const ALLOWED_TYPES = new Set(["application/pdf", "image/png"]);
 const MAX_BYTES = 5 * 1024 * 1024;
-const ALLOWED_ORIGIN = "https://github.io";
+const ALLOWED_ORIGIN = "https://praxia21.github.io";
 
 function corsHeaders(origin) {
   return {
@@ -21,27 +21,6 @@ function cleanCertId(value) {
   return String(value || "").trim().replace(/[^A-Za-z0-9_-]/g, "");
 }
 
-async function askOpenAI(apiKey, systemPrompt, userPrompt) {
-  const res = await fetch("https://openai.com", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      model: "gpt-4o-mini",
-      temperature: 0.3,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt }
-      ]
-    })
-  });
-  const payload = await res.json();
-  if (!res.ok) throw new Error(payload.error?.message || "AI request failed");
-  return payload.choices?.[0]?.message?.content?.trim() || "No response generated.";
-}
-
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -50,21 +29,6 @@ export default {
     }
 
     const url = new URL(request.url);
-
-    if (request.method === "POST" && url.pathname === "/api/chat") {
-      const body = await request.json().catch(() => ({}));
-      const message = String(body.message || "").trim().slice(0, 500);
-      if (!message) return json({ error: "Message is required." }, 400, origin);
-
-      const systemPrompt =
-        "You are the official assistant for PRAXI by PRAXIA, an 8-week AI-assisted hybrid coding cohort in Nigeria. " +
-        "Explain 3 weekly low-data task days, weekly live debugging, manual transfer checks via praxia21@gmail.com, " +
-        "public certificate ID verification in the Verify tab, and that certificates are issued only after capstone review and approval. " +
-        "Never request passwords, PINs, or OTPs.";
-
-      const reply = await askOpenAI(env.OPENAI_API_KEY, systemPrompt, message);
-      return json({ reply }, 200, origin);
-    }
 
     if (request.method === "GET" && url.pathname === "/api/certificates/verify") {
       const certId = cleanCertId(url.searchParams.get("id"));
@@ -115,6 +79,7 @@ export default {
 
       const ext = file.type === "application/pdf" ? "pdf" : "png";
       const objectKey = `certificates/${certificateId}.${ext}`;
+      const uploadedAt = new Date().toISOString();
 
       await env.CERT_BUCKET.put(objectKey, await file.arrayBuffer(), {
         httpMetadata: { contentType: file.type },
@@ -122,19 +87,12 @@ export default {
           studentName,
           studentEmail,
           certificateId,
-          uploadedAt: new Date().toISOString()
+          uploadedAt
         }
       });
 
-      const summary = await askOpenAI(
-        env.OPENAI_API_KEY,
-        "Write one short confirmation sentence for an approved graduate certificate record. Do not claim external accreditation.",
-        `Student: ${studentName}, Certificate ID: ${certificateId}, Format: ${ext.toUpperCase()}`
-      );
-
+      const summary = `Saved ${certificateId} (${ext.toUpperCase()}) for ${studentName}.`;
       return json({ ok: true, certificateId, objectKey, summary }, 201, origin);
     }
 
     return json({ error: "Not found" }, 404, origin);
-  }
-};
