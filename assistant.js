@@ -219,47 +219,61 @@
   verifyForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const rawId = new FormData(verifyForm).get("certificateId");
-    const certId = String(rawId || "").trim().replace(/[^A-Za-z0-9_-]/g, "");
+    const certId = String(rawId || "")
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9_-]/g, "");
     verifyResult.hidden = false;
 
     if (!certId) {
       verifyResult.className = "praxi-verify-result invalid";
-      verifyResult.textContent = "Enter a valid Certificate ID (letters, numbers, hyphens, or underscores).";
+      verifyResult.textContent = "Enter a valid Certificate ID (e.g. PRAXI-C1-001).";
       return;
     }
-if (!API_BASE) {
-verifyResult.className = "praxi-verify-result invalid";
-verifyResult.textContent = "Set aiApiBaseUrl in config.js to your deployed Worker URL to verify certificates online.";
-return;
-}
-verifyResult.className = "praxi-verify-result";
-verifyResult.textContent = "Checking record...";
-try {
-const res = await fetch(${API_BASE}/api/certificates/verify?id=${encodeURIComponent(certId)});
-const data = await res.json();
-if (!res.ok || !data.valid) {
-verifyResult.className = "praxi-verify-result invalid";
-verifyResult.textContent = data.error || No certificate record found for ${certId}.;
-return;
-}
-const issuedDate = data.issuedAt ? new Date(data.issuedAt).toLocaleDateString("en-NG") : "Recorded";
-verifyResult.className = "praxi-verify-result valid";
-verifyResult.textContent = "";
-[
-Verified: ${data.certificateId},
-Recipient: ${data.studentName},
-Issued: ${issuedDate},
-Format: ${data.format}
-].forEach((line, idx) => {
-const el = document.createElement(idx === 0 ? "strong" : "span");
-el.textContent = line;
-verifyResult.appendChild(el);
-});
-} catch {
-verifyResult.className = "praxi-verify-result invalid";
-verifyResult.textContent = "Unable to reach the certificate storage service right now.";
-}
-});
+
+    verifyResult.className = "praxi-verify-result";
+    verifyResult.textContent = "Checking record...";
+
+    try {
+      const res = await fetch("./certificates.json", { cache: "no-store" });
+      if (!res.ok) throw new Error("Missing registry");
+      const records = await res.json();
+      const record = records[certId];
+
+      if (!record) {
+        verifyResult.className = "praxi-verify-result invalid";
+        verifyResult.textContent = `No certificate found for ${certId}.`;
+        return;
+      }
+
+      verifyResult.className = "praxi-verify-result valid";
+      verifyResult.textContent = "";
+      [
+        `Verified: ${record.certificateId}`,
+        `Recipient: ${record.studentName}`,
+        `Issued: ${record.issuedAt}`,
+        `Format: ${record.format}`
+      ].forEach((line, idx) => {
+        const el = document.createElement(idx === 0 ? "strong" : "span");
+        el.textContent = line;
+        verifyResult.appendChild(el);
+      });
+
+      if (record.file) {
+        const link = document.createElement("a");
+        link.href = record.file;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "card-link";
+        link.textContent = "Download certificate ↗";
+        verifyResult.appendChild(link);
+      }
+    } catch {
+      verifyResult.className = "praxi-verify-result invalid";
+      verifyResult.textContent = "Could not load certificates.json right now.";
+    }
+  });
+
 certForm.addEventListener("submit", async (e) => {
 e.preventDefault();
 if (!API_BASE) {
