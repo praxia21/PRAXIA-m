@@ -1,6 +1,5 @@
 (() => {
   const cfg = window.PRAXI_CONFIG || {};
-  const API_BASE = (cfg.aiApiBaseUrl || "").replace(/\/+$/, "");
   const WAITLIST_URL =
     cfg.waitlistFormUrl ||
     "https://google.com";
@@ -8,7 +7,6 @@
     cfg.whatsappGroup || "https://whatsapp.com";
   const CONTACT_EMAIL = cfg.paymentContactEmail || "praxia21@gmail.com";
 
-  // Built-in knowledge base (no external AI or API key required)
   const KNOWLEDGE_BASE = [
     {
       keywords: ["what", "praxi", "praxia", "about", "cohort", "program", "programme", "week", "long", "duration"],
@@ -33,7 +31,7 @@
     {
       keywords: ["cert", "certificate", "verify", "upload", "graduate", "graduation", "id"],
       reply:
-        `Certificates are issued from ${CONTACT_EMAIL} only after your capstone project passes review. Use the Verify tab here to check a Certificate ID (like PRAXI-C1-001), or the Upload tab if you are an admin.`
+        `Certificates are issued from ${CONTACT_EMAIL} only after your capstone project passes review. Use the Verify tab here to check a Certificate ID (like PRAXI-C1-001), or the Upload tab to generate a certificates.json entry.`
     },
     {
       keywords: ["laptop", "phone", "smartphone", "android", "device", "data", "internet", "beginner", "experience"],
@@ -132,7 +130,7 @@
 
       <div id="praxiTabCert" class="praxi-bot-body" hidden>
         <p class="note">
-          Admins upload verified graduate PDF/PNG certificates here. The built-in checker validates format, size, and ID before saving.
+          Validate a PDF or PNG certificate (max 5 MB) and generate its public entry for <code>certificates.json</code>. Save the file inside <code>certificates/</code> and push to GitHub.
         </p>
         <form id="praxiCertForm" class="praxi-cert-form">
           <label>
@@ -140,23 +138,16 @@
             <input name="studentName" type="text" required>
           </label>
           <label>
-            Registered student email
-            <input name="studentEmail" type="email" required>
-          </label>
-          <label>
             Certificate ID
-            <input name="certificateId" type="text" placeholder="PRAXI-C1-001" required>
+            <input name="certificateId" type="text" placeholder="PRAXI-C1-002" required>
           </label>
           <label>
             Certificate file (PDF or PNG, max 5 MB)
             <input name="file" type="file" accept=".pdf,.png,application/pdf,image/png" required>
           </label>
-          <label>
-            Admin upload passcode
-            <input name="adminKey" type="password" autocomplete="off" required>
-          </label>
-          <button class="btn small" type="submit">Upload certificate</button>
+          <button class="btn small" type="submit">Prepare entry</button>
           <p id="praxiCertStatus" class="note" role="status" aria-live="polite"></p>
+          <textarea id="praxiCertJson" rows="7" readonly hidden aria-label="Generated certificates.json entry"></textarea>
         </form>
       </div>
     </section>
@@ -179,6 +170,7 @@
   const verifyResult = document.getElementById("praxiVerifyResult");
   const certForm = document.getElementById("praxiCertForm");
   const certStatus = document.getElementById("praxiCertStatus");
+  const certJson = document.getElementById("praxiCertJson");
 
   const setOpen = (open) => {
     panel.hidden = !open;
@@ -236,71 +228,71 @@
 
     try {
       const res = await fetch("./certificates.json", { cache: "no-store" });
-      if (!res.ok) throw new Error("Missing registry");
-      const records = await res.json();
-      const record = records[certId];
-
-      if (!record) {
-        verifyResult.className = "praxi-verify-result invalid";
-        verifyResult.textContent = `No certificate found for ${certId}.`;
-        return;
-      }
-
-      verifyResult.className = "praxi-verify-result valid";
-      verifyResult.textContent = "";
-      [
-        `Verified: ${record.certificateId}`,
-        `Recipient: ${record.studentName}`,
-        `Issued: ${record.issuedAt}`,
-        `Format: ${record.format}`
-      ].forEach((line, idx) => {
-        const el = document.createElement(idx === 0 ? "strong" : "span");
-        el.textContent = line;
-        verifyResult.appendChild(el);
-      });
-
-      if (record.file) {
-        const link = document.createElement("a");
-        link.href = record.file;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.className = "card-link";
-        link.textContent = "Download certificate ↗";
-        verifyResult.appendChild(link);
-      }
-    } catch {
-      verifyResult.className = "praxi-verify-result invalid";
-      verifyResult.textContent = "Could not load certificates.json right now.";
-    }
-  });
-
-certForm.addEventListener("submit", async (e) => {
-e.preventDefault();
-if (!API_BASE) {
-certStatus.textContent = "Set aiApiBaseUrl in config.js to your deployed Worker URL first.";
+if (!res.ok) throw new Error("Missing registry");
+const records = await res.json();
+const record = records[certId];
+if (!record) {
+verifyResult.className = "praxi-verify-result invalid";
+verifyResult.textContent = No certificate found for ${certId}.;
 return;
 }
-const formData = new FormData(certForm);
-const file = formData.get("file");
-if (!file || file.size > 5 * 1024 * 1024) {
+verifyResult.className = "praxi-verify-result valid";
+verifyResult.textContent = "";
+[
+Verified: ${record.certificateId},
+Recipient: ${record.studentName},
+Issued: ${record.issuedAt},
+Format: ${record.format}
+].forEach((line, idx) => {
+const el = document.createElement(idx === 0 ? "strong" : "span");
+el.textContent = line;
+verifyResult.appendChild(el);
+});
+if (record.file) {
+const link = document.createElement("a");
+link.href = record.file;
+link.target = "_blank";
+link.rel = "noopener noreferrer";
+link.className = "card-link";
+link.textContent = "Download certificate ↗";
+verifyResult.appendChild(link);
+}
+} catch {
+verifyResult.className = "praxi-verify-result invalid";
+verifyResult.textContent = "Could not load certificates.json right now.";
+}
+});
+certForm.addEventListener("submit", (e) => {
+e.preventDefault();
+const data = new FormData(certForm);
+const studentName = String(data.get("studentName") || "").trim();
+const certId = String(data.get("certificateId") || "")
+.trim()
+.toUpperCase()
+.replace(/[^A-Z0-9_-]/g, "");
+const file = data.get("file");
+if (!studentName || !certId || !(file instanceof File)) {
+certStatus.textContent = "Fill in all fields and select a PDF or PNG file.";
+return;
+}
+if (!["application/pdf", "image/png"].includes(file.type) || file.size > 5 * 1024 * 1024) {
 certStatus.textContent = "Choose a PDF or PNG file under 5 MB.";
 return;
 }
-const adminKey = String(formData.get("adminKey") || "");
-formData.delete("adminKey");
-certStatus.textContent = "Checking and uploading certificate...";
-try {
-const res = await fetch(${API_BASE}/api/certificates/upload, {
-method: "POST",
-headers: { "X-Admin-Key": adminKey },
-body: formData
-});
-const data = await res.json();
-if (!res.ok) throw new Error(data.error || "Upload failed");
-certStatus.textContent = data.summary;
-certForm.reset();
-} catch (err) {
-certStatus.textContent = err.message || "Could not upload certificate.";
+const ext = file.type === "application/pdf" ? "pdf" : "png";
+const filePath = ./certificates/${certId}.${ext};
+const issuedAt = new Date().toISOString().slice(0, 10);
+const entry = {
+[certId]: {
+certificateId: certId,
+studentName,
+issuedAt,
+format: ext.toUpperCase(),
+file: filePath
 }
+};
+certJson.hidden = false;
+certJson.value = JSON.stringify(entry, null, 2);
+certStatus.textContent = Save the file as certificates/${certId}.${ext}, add this entry inside certificates.json, and push to GitHub.;
 });
 })();
