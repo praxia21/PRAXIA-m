@@ -657,3 +657,66 @@ button:disabled {
   opacity: .7;
   cursor: not-allowed;
 }
+/* PROJECTS PAGE */
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.project-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #7c3aed29;
+  border: 1px solid #8b5cf655;
+  color: #c4b5fd;
+  font-weight: 700;
+}
+
+.level {
+  color: #a1a1b5;
+  font-weight: 600;
+}
+
+.tag-list {
+  list-style: none;
+  margin: auto 0 0;
+  padding: 10px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-list li {
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid #ffffff1c;
+  background: #090914;
+  color: #d4d4e4;
+  font-size: 12px;
+}
+/* TERMS PAGE */
+
+.legal-stack {
+  max-width: 800px;
+  margin: auto;
+  display: grid;
+  gap: 14px;
+}
+
+.legal-stack h3 {
+  margin-top: 0;
+}
+
+.legal-stack p {
+  margin-bottom: 0;
+}
