@@ -101,20 +101,26 @@
   }
 
   async function browserResearchFallback(query) {
-    const wikiUrl =
-      "https://wikipedia.org" +
+    const wikiHost = "en." + "wikipedia.org";
+    const searchUrl =
+      "https://" +
+      wikiHost +
+      "/w/api.php?action=query&list=search&srsearch=" +
       encodeURIComponent(query) +
       "&srlimit=1&format=json&origin=*";
-    const searchRes = await fetch(wikiUrl);
+    const searchRes = await fetch(searchUrl);
     if (!searchRes.ok) throw new Error("Lookup failed");
     const searchData = await searchRes.json();
     const top = searchData.query && searchData.query.search && searchData.query.search[0];
     if (!top) {
       return "No quick summary found for that query. Try phrasing it as a specific topic or concept.";
     }
-    const summaryRes = await fetch(
-      "https://wikipedia.org" + encodeURIComponent(top.title)
-    );
+    const summaryUrl =
+      "https://" +
+      wikiHost +
+      "/api/rest_v1/page/summary/" +
+      encodeURIComponent(top.title.replace(/ /g, "_"));
+    const summaryRes = await fetch(summaryUrl);
     if (!summaryRes.ok) throw new Error("Summary failed");
     const summaryData = await summaryRes.json();
     return (summaryData.extract || top.title) + " (Source: Wikipedia — " + top.title + ")";
@@ -141,7 +147,7 @@
           return;
         }
       } catch {
-        // Fall through to direct browser research lookup
+        // Fall through to Wikipedia lookup
       }
     }
 
