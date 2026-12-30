@@ -1,162 +1,69 @@
 ﻿(() => {
-  const cfg = window.PRAXI_CONFIG || {};
-  const WAITLIST_URL =
-    cfg.waitlistFormUrl ||
-    "https://google.com";
-  const WHATSAPP_URL =
-    cfg.whatsappGroup || "https://whatsapp.com";
-  const CONTACT_EMAIL = cfg.paymentContactEmail || "praxia21@gmail.com";
-
-  const KNOWLEDGE_BASE = [
-    {
-      keywords: ["what", "praxi", "praxia", "about", "cohort", "program", "programme", "week", "long", "duration"],
-      reply:
-        "PRAXI by PRAXIA is an 8-week (2-month) AI-assisted hybrid coding cohort. You get 3 low-data, read-only task days each week plus weekly live Google Meet debugging and Q&A sessions."
-    },
-    {
-      keywords: ["price", "fee", "cost", "pay", "payment", "transfer", "naira", "3500", "2500", "weekly", "monthly", "bank"],
-      reply:
-        "Proposed pricing on the waitlist form is ₦3,500/week (with options to vote for ₦2,500/week or a one-time 2-month plan). Transfer only to official details sent by " +
-        CONTACT_EMAIL +
-        ", then submit your reference on payments.html."
-    },
-    {
-      keywords: ["waitlist", "join", "apply", "register", "signup", "sign", "form", "whatsapp", "group"],
-      reply:
-        "Complete the Cohort 1 waitlist form (" +
-        WAITLIST_URL +
-        "). It takes under 2 minutes, and the official WhatsApp group link (" +
-        WHATSAPP_URL +
-        ") appears right after you submit."
-    },
-    {
-      keywords: ["project", "build", "portfolio", "capstone", "demo", "prize", "award", "top"],
-      reply:
-        "You ship 3 live projects: (1) Link-in-Bio & Student CV Site in Weeks 1–2, (2) Nigerian Business Service Page in Weeks 3–5, and (3) a Demo Day Capstone Build in Weeks 6–8 with top-3 project recognition."
-    },
-    {
-      keywords: ["cert", "certificate", "verify", "upload", "graduate", "graduation", "id"],
-      reply:
-        "Certificates are issued from " +
-        CONTACT_EMAIL +
-        " only after your capstone project passes review. Use the Verify tab here to check a Certificate ID (like PRAXI-C1-001), or the Upload tab to generate a certificates.json entry."
-    },
-    {
-      keywords: ["laptop", "phone", "smartphone", "android", "device", "data", "internet", "beginner", "experience"],
-      reply:
-        "Complete beginners are welcome. Task briefs are lightweight and read-only for low mobile data usage, and you can join whether you own a laptop, share one, or start on a smartphone."
-    },
-    {
-      keywords: ["live", "class", "meet", "zoom", "debug", "mentor", "help", "support", "schedule", "exam"],
-      reply:
-        "Weekly live debugging and Q&A sessions run online via Google Meet or Zoom. Confirmed students receive active class links inside the official WhatsApp group and by email."
-    },
-    {
-      keywords: ["contact", "email", "admin", "refund", "complaint", "hello", "hi", "hey"],
-      reply:
-        "Hi! I'm the built-in PRAXI assistant. Ask me about fees, projects, laptop requirements, the waitlist, or certificates—or email " +
-        CONTACT_EMAIL +
-        " directly."
-    }
-  ];
-
-  function answerLocally(input) {
-    const tokens = input
-      .toLowerCase()
-      .replace(/[^a-z0-9₦\s]/g, " ")
-      .split(/\s+/)
-      .filter(Boolean);
-
-    let bestEntry = null;
-    let bestScore = 0;
-
-    for (const entry of KNOWLEDGE_BASE) {
-      let score = 0;
-      for (const kw of entry.keywords) {
-        if (tokens.some((t) => t === kw || (kw.length >= 4 && t.includes(kw)))) {
-          score += kw.length >= 5 ? 2 : 1;
-        }
-      }
-      if (score > bestScore) {
-        bestScore = score;
-        bestEntry = entry;
-      }
-    }
-
-    if (bestEntry && bestScore > 0) {
-      return bestEntry.reply;
-    }
-
-    return (
-      "I didn't catch a match for that. Try asking about Cohort 1 duration, ₦ fees, projects, laptop/data requirements, waitlist signup, or certificates—or email " +
-      CONTACT_EMAIL +
-      "."
-    );
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("admin") === "1") {
+    sessionStorage.setItem("praxi_admin_mode", "1");
+  } else if (params.get("admin") === "0") {
+    sessionStorage.removeItem("praxi_admin_mode");
   }
+  const isAdmin = sessionStorage.getItem("praxi_admin_mode") === "1";
+
+  const cfg = window.PRAXI_CONFIG || {};
+  const BACKEND_URL = (cfg.certIssuerUrl || "").trim();
 
   const root = document.createElement("div");
   root.className = "praxi-bot";
   root.innerHTML = [
     '<button id="praxiBotToggle" class="praxi-bot-toggle" type="button" aria-expanded="false" aria-controls="praxiBotPanel">Ask PRAXI</button>',
-    '<section id="praxiBotPanel" class="praxi-bot-panel" hidden aria-label="PRAXI built-in assistant and certificate portal">',
+    '<section id="praxiBotPanel" class="praxi-bot-panel" hidden aria-label="PRAXI research assistant">',
     '  <header class="praxi-bot-head">',
-    '    <div><strong>PRAXI Assistant</strong><small>Built-in Q&amp;A &amp; Certificates</small></div>',
+    '    <div><strong>PRAXI Assistant</strong><small>Open Research' + (isAdmin ? " &amp; Admin Issuer" : "") + "</small></div>",
     '    <button id="praxiBotClose" class="praxi-bot-close" type="button" aria-label="Close assistant">×</button>',
-    '  </header>',
-    '  <div class="praxi-bot-tabs" role="tablist">',
-    '    <button type="button" role="tab" aria-selected="true" data-tab="chat">Chat</button>',
-    '    <button type="button" role="tab" aria-selected="false" data-tab="verify">Verify</button>',
-    '    <button type="button" role="tab" aria-selected="false" data-tab="cert">Upload</button>',
-    '  </div>',
+    "  </header>",
+    isAdmin
+      ? [
+          '<div class="praxi-bot-tabs" role="tablist">',
+          '  <button type="button" role="tab" aria-selected="true" data-tab="chat">Research</button>',
+          '  <button type="button" role="tab" aria-selected="false" data-tab="cert">Admin Certs</button>',
+          "</div>"
+        ].join("\n")
+      : "",
     '  <div id="praxiTabChat" class="praxi-bot-body">',
     '    <div id="praxiMessages" class="praxi-messages" aria-live="polite">',
-    '      <div class="praxi-msg bot">Ask me about PRAXI Cohort 1, weekly tasks, ₦ fees, laptop requirements, or certificates.</div>',
-    '    </div>',
+    '      <div class="praxi-msg bot">Ask me anything for personal research—HTML, CSS, JavaScript, debugging, school topics, or PRAXI Cohort 1.</div>',
+    "    </div>",
     '    <form id="praxiChatForm" class="praxi-chat-form">',
-    '      <input id="praxiChatInput" type="text" placeholder="Type your question..." maxlength="500" required>',
+    '      <input id="praxiChatInput" type="text" placeholder="Ask any research question..." maxlength="800" required>',
     '      <button class="btn small" type="submit">Send</button>',
-    '    </form>',
-    '  </div>',
-    '  <div id="praxiTabVerify" class="praxi-bot-body" hidden>',
-    '    <p class="note">Enter a Cohort 1 Certificate ID to verify issuance. Private student emails are never shown publicly.</p>',
-    '    <form id="praxiVerifyForm" class="praxi-cert-form">',
-    '      <label>Certificate ID<input name="certificateId" type="text" placeholder="PRAXI-C1-001" required></label>',
-    '      <button class="btn small" type="submit">Verify certificate</button>',
-    '    </form>',
-    '    <div id="praxiVerifyResult" class="praxi-verify-result" role="status" aria-live="polite" hidden></div>',
-    '  </div>',
-    '  <div id="praxiTabCert" class="praxi-bot-body" hidden>',
-    '    <p class="note">Validate a PDF or PNG certificate (max 5 MB) and generate its public entry for <code>certificates.json</code>. Save the file inside <code>certificates/</code> and push to GitHub.</p>',
-    '    <form id="praxiCertForm" class="praxi-cert-form">',
-    '      <label>Student full name<input name="studentName" type="text" required></label>',
-    '      <label>Certificate ID<input name="certificateId" type="text" placeholder="PRAXI-C1-002" required></label>',
-    '      <label>Certificate file (PDF or PNG, max 5 MB)<input name="file" type="file" accept=".pdf,.png,application/pdf,image/png" required></label>',
-    '      <button class="btn small" type="submit">Prepare entry</button>',
-    '      <p id="praxiCertStatus" class="note" role="status" aria-live="polite"></p>',
-    '      <textarea id="praxiCertJson" rows="7" readonly hidden aria-label="Generated certificates.json entry"></textarea>',
-    '    </form>',
-    '  </div>',
-    '</section>'
+    "    </form>",
+    "  </div>",
+    isAdmin
+      ? [
+          '<div id="praxiTabCert" class="praxi-bot-body" hidden>',
+          '  <p class="note">Emails a PDF certificate to the verified student address after the 8-week (56-day) course duration is complete.</p>',
+          '  <form id="praxiIssueForm" class="praxi-cert-form">',
+          '    <label>Student full name<input name="studentName" type="text" required></label>',
+          '    <label>Verified student email<input name="studentEmail" type="email" required></label>',
+          '    <label>Cohort start date<input name="startDate" type="date" required></label>',
+          '    <label>Certificate ID<input name="certificateId" type="text" placeholder="PRAXI-C1-002" required></label>',
+          '    <label class="check"><input name="courseCompleted" type="checkbox" required><span>Capstone approved &amp; ready to send</span></label>',
+          '    <label>Admin secret key<input name="adminSecret" type="password" autocomplete="off" required></label>',
+          '    <button class="btn small" type="submit">Email certificate</button>',
+          '    <p id="praxiIssueStatus" class="note" role="status" aria-live="polite"></p>',
+          '    <textarea id="praxiIssueJson" rows="6" readonly hidden aria-label="Registry entry for certificates.json"></textarea>',
+          "  </form>",
+          "</div>"
+        ].join("\n")
+      : "",
+    "</section>"
   ].join("\n");
   document.body.appendChild(root);
 
   const toggle = document.getElementById("praxiBotToggle");
   const panel = document.getElementById("praxiBotPanel");
   const closeBtn = document.getElementById("praxiBotClose");
-  const tabBtns = root.querySelectorAll("[data-tab]");
-  const panels = {
-    chat: document.getElementById("praxiTabChat"),
-    verify: document.getElementById("praxiTabVerify"),
-    cert: document.getElementById("praxiTabCert")
-  };
   const messages = document.getElementById("praxiMessages");
   const chatForm = document.getElementById("praxiChatForm");
   const chatInput = document.getElementById("praxiChatInput");
-  const verifyForm = document.getElementById("praxiVerifyForm");
-  const verifyResult = document.getElementById("praxiVerifyResult");
-  const certForm = document.getElementById("praxiCertForm");
-  const certStatus = document.getElementById("praxiCertStatus");
-  const certJson = document.getElementById("praxiCertJson");
 
   const setOpen = (open) => {
     panel.hidden = !open;
@@ -167,122 +74,128 @@
   toggle.addEventListener("click", () => setOpen(panel.hidden));
   closeBtn.addEventListener("click", () => setOpen(false));
 
-  tabBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.tab;
-      tabBtns.forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
-      Object.entries(panels).forEach(([key, el]) => {
-        el.hidden = key !== target;
+  if (isAdmin) {
+    const tabBtns = root.querySelectorAll("[data-tab]");
+    const tabPanels = {
+      chat: document.getElementById("praxiTabChat"),
+      cert: document.getElementById("praxiTabCert")
+    };
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+        Object.entries(tabPanels).forEach(([key, el]) => {
+          el.hidden = key !== target;
+        });
       });
     });
-  });
+  }
 
-  const addMessage = (text, role) => {
+  function addMessage(text, role) {
     const div = document.createElement("div");
     div.className = "praxi-msg " + role;
     div.textContent = text;
     messages.appendChild(div);
     messages.scrollTop = messages.scrollHeight;
-  };
+    return div;
+  }
 
-  chatForm.addEventListener("submit", (e) => {
+  async function browserResearchFallback(query) {
+    const wikiUrl =
+      "https://wikipedia.org" +
+      encodeURIComponent(query) +
+      "&srlimit=1&format=json&origin=*";
+    const searchRes = await fetch(wikiUrl);
+    if (!searchRes.ok) throw new Error("Lookup failed");
+    const searchData = await searchRes.json();
+    const top = searchData.query && searchData.query.search && searchData.query.search[0];
+    if (!top) {
+      return "No quick summary found for that query. Try phrasing it as a specific topic or concept.";
+    }
+    const summaryRes = await fetch(
+      "https://wikipedia.org" + encodeURIComponent(top.title)
+    );
+    if (!summaryRes.ok) throw new Error("Summary failed");
+    const summaryData = await summaryRes.json();
+    return (summaryData.extract || top.title) + " (Source: Wikipedia — " + top.title + ")";
+  }
+
+  chatForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const prompt = chatInput.value.trim();
-    if (!prompt) return;
-    addMessage(prompt, "user");
+    const query = chatInput.value.trim();
+    if (!query) return;
+    addMessage(query, "user");
     chatInput.value = "";
-    addMessage(answerLocally(prompt), "bot");
-  });
+    const pending = addMessage("Researching...", "bot");
 
-  verifyForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const rawId = new FormData(verifyForm).get("certificateId");
-    const certId = String(rawId || "")
-      .trim()
-      .toUpperCase()
-      .replace(/[^A-Z0-9_-]/g, "");
-    verifyResult.hidden = false;
-
-    if (!certId) {
-      verifyResult.className = "praxi-verify-result invalid";
-      verifyResult.textContent = "Enter a valid Certificate ID (e.g. PRAXI-C1-001).";
-      return;
+    if (BACKEND_URL) {
+      try {
+        const res = await fetch(BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "research", question: query })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok && data.reply) {
+          pending.textContent = data.reply;
+          return;
+        }
+      } catch {
+        // Fall through to direct browser research lookup
+      }
     }
 
-    verifyResult.className = "praxi-verify-result";
-    verifyResult.textContent = "Checking record...";
-
     try {
-const res = await fetch("./certificates.json", { cache: "no-store" });
-if (!res.ok) throw new Error("Missing registry");
-const records = await res.json();
-const record = records[certId];
-if (!record) {
-verifyResult.className = "praxi-verify-result invalid";
-verifyResult.textContent = "No certificate found for " + certId + ".";
-return;
-}
-verifyResult.className = "praxi-verify-result valid";
-verifyResult.textContent = "";
-[
-"Verified: " + record.certificateId,
-"Recipient: " + record.studentName,
-"Issued: " + record.issuedAt,
-"Format: " + record.format
-].forEach((line, idx) => {
-const el = document.createElement(idx === 0 ? "strong" : "span");
-el.textContent = line;
-verifyResult.appendChild(el);
-});
-if (record.file) {
-const link = document.createElement("a");
-link.href = record.file;
-link.target = "_blank";
-link.rel = "noopener noreferrer";
-link.className = "card-link";
-link.textContent = "Download certificate ↗";
-verifyResult.appendChild(link);
-}
-} catch {
-verifyResult.className = "praxi-verify-result invalid";
-verifyResult.textContent = "Could not load certificates.json right now.";
-}
-});
-certForm.addEventListener("submit", (e) => {
-e.preventDefault();
-const data = new FormData(certForm);
-const studentName = String(data.get("studentName") || "").trim();
-const certId = String(data.get("certificateId") || "")
-.trim()
-.toUpperCase()
-.replace(/[^A-Z0-9_-]/g, "");
-const file = data.get("file");
-if (!studentName || !certId || !(file instanceof File)) {
-certStatus.textContent = "Fill in all fields and select a PDF or PNG file.";
-return;
-}
-if (!["application/pdf", "image/png"].includes(file.type) || file.size > 5 * 1024 * 1024) {
-certStatus.textContent = "Choose a PDF or PNG file under 5 MB.";
-return;
-}
-const ext = file.type === "application/pdf" ? "pdf" : "png";
-const filePath = "./certificates/" + certId + "." + ext;
-const issuedAt = new Date().toISOString().slice(0, 10);
-const entry = {};
-entry[certId] = {
-certificateId: certId,
-studentName: studentName,
-issuedAt: issuedAt,
-format: ext.toUpperCase(),
-file: filePath
-};
-certJson.hidden = false;
-certJson.value = JSON.stringify(entry, null, 2);
-certStatus.textContent =
-"Save the file as certificates/" +
-certId +
-"." +
-ext +
-", add this entry inside certificates.json, and push to GitHub.";
-});
+      pending.textContent = await browserResearchFallback(query);
+    } catch {
+      pending.textContent = "Could not reach research sources right now. Check your connection and try again.";
+    }
+  });
+
+  const issueForm = document.getElementById("praxiIssueForm");
+  if (issueForm) {
+    const status = document.getElementById("praxiIssueStatus");
+    const jsonBox = document.getElementById("praxiIssueJson");
+
+    issueForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!BACKEND_URL) {
+        status.textContent = "Set certIssuerUrl in config.js to your Google Apps Script Web App URL first.";
+        return;
+      }
+
+      const data = new FormData(issueForm);
+      const payload = {
+        action: "issue",
+        adminSecret: String(data.get("adminSecret") || ""),
+        studentName: String(data.get("studentName") || "").trim(),
+        studentEmail: String(data.get("studentEmail") || "").trim(),
+        startDate: String(data.get("startDate") || "").trim(),
+        certificateId: String(data.get("certificateId") || "")
+          .trim()
+          .toUpperCase()
+          .replace(/[^A-Z0-9_-]/g, ""),
+        courseCompleted: data.get("courseCompleted") === "on"
+      };
+
+      status.textContent = "Checking course duration and emailing certificate...";
+      try {
+        const res = await fetch(BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const out = await res.json();
+        if (!res.ok || !out.ok) {
+          throw new Error(out.error || "Certificate issuance failed.");
+        }
+        jsonBox.hidden = false;
+        jsonBox.value = JSON.stringify(out.registryEntry, null, 2);
+        status.textContent = "Certificate emailed to " + payload.studentEmail + ".";
+        issueForm.reset();
+      } catch (err) {
+        status.textContent = err.message || "Could not reach the certificate service.";
+      }
+    });
+  }
 })();

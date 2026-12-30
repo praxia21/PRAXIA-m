@@ -870,3 +870,9 @@ button:disabled {
   background: #f59e0b18;
   color: #fef3c7;
 }
+.praxi-bot[hidden],
+.praxi-bot-panel[hidden],
+.praxi-bot-body[hidden],
+.praxi-verify-result[hidden] {
+  display: none !important;
+}
