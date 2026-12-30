@@ -102,6 +102,77 @@
         </a>
       </div>
     </section>
+        <section id="announcements" class="wrap section">
+      <div class="heading">
+        <p class="eyebrow">LATEST NOTICES • WAT</p>
+        <h2>Cohort announcements</h2>
+        <p>Check here anytime for class times, brief drops, and deadlines when WhatsApp chats scroll past.</p>
+      </div>
+      <div id="updatesList" class="legal-stack" aria-live="polite">
+        <p class="note">Loading latest cohort notices...</p>
+      </div>
+    </section>
+
+    <script>
+      (() => {
+        const list = document.getElementById("updatesList");
+        if (!list) return;
+
+        fetch("./updates.json", { cache: "no-store" })
+          .then((res) => {
+            if (!res.ok) throw new Error("Missing updates.json");
+            return res.json();
+          })
+          .then((items) => {
+            list.textContent = "";
+            if (!Array.isArray(items) || items.length === 0) {
+              const empty = document.createElement("p");
+              empty.className = "note";
+              empty.textContent = "No cohort notices posted yet.";
+              list.appendChild(empty);
+              return;
+            }
+
+            items.forEach((item) => {
+              const card = document.createElement("article");
+              card.className = "card";
+
+              const meta = document.createElement("div");
+              meta.className = "project-meta";
+
+              const badge = document.createElement("span");
+              badge.className = "badge";
+              badge.textContent = item.tag || "Update";
+
+              const stamp = document.createElement("span");
+              stamp.className = "level";
+              stamp.textContent = [item.date, item.time].filter(Boolean).join(" • ");
+
+              meta.appendChild(badge);
+              meta.appendChild(stamp);
+
+              const title = document.createElement("h3");
+              title.textContent = item.title || "Cohort notice";
+
+              const body = document.createElement("p");
+              body.textContent = item.details || "";
+
+              card.appendChild(meta);
+              card.appendChild(title);
+              card.appendChild(body);
+              list.appendChild(card);
+            });
+          })
+          .catch(() => {
+            list.textContent = "";
+            const err = document.createElement("p");
+            err.className = "note";
+            err.textContent = "Could not load announcements right now.";
+            list.appendChild(err);
+          });
+      })();
+    </script>
+
 
     <section id="certificate" class="wrap section">
       <div class="heading">
