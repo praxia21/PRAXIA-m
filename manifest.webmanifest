@@ -1,18 +1,37 @@
 {
+  "id": "/PRAXIA-m/",
   "name": "PRAXI by PRAXIA",
   "short_name": "PRAXI",
   "description": "8-week AI-assisted hybrid coding cohort built for students with low-data task briefs and live debugging.",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/PRAXIA-m/index.html",
+  "scope": "/PRAXIA-m/",
   "display": "standalone",
   "background_color": "#090914",
   "theme_color": "#7c3aed",
   "icons": [
     {
-      "src": "./logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/PRAXIA-m/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/PRAXIA-m/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/PRAXIA-m/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/PRAXIA-m/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

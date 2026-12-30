@@ -1,57 +1,60 @@
-const CACHE_NAME = "praxi-live-cache";
-const PRECACHE_FILES = [
-  "./",
-  "./index.html",
-  "./programme.html",
-  "./projects.html",
-  "./about.html",
-  "./payments.html",
-  "./faq.html",
-  "./terms.html",
-  "./404.html",
-  "./styles.css",
-  "./config.js",
-  "./app.js",
-  "./assistant.js",
-  "./logo.svg",
-  "./manifest.webmanifest"
-];
+const fs = require("fs");
+const zlib = require("zlib");
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_FILES))
-  );
-  self.skipWaiting();
-});
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) {
+    c ^= buf[i];
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
-});
+function chunk(type, data) {
+  const t = Buffer.from(type, "ascii");
+  const len = Buffer.alloc(4);
+  len.writeUInt32BE(data.length, 0);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(Buffer.concat([t, data])), 0);
+  return Buffer.concat([len, t, data, crc]);
+}
 
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-
-  // Always check the network first so pushed edits reflect immediately
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response && response.ok && !url.pathname.endsWith("/certificates.json")) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+function makePng(file, size) {
+  const raw = Buffer.alloc(size * (1 + size * 4));
+  let offset = 0;
+  for (let y = 0; y < size; y++) {
+    raw[offset++] = 0;
+    const ny = y / size;
+    for (let x = 0; x < size; x++) {
+      const nx = x / size;
+      let r = 17, g = 24, b = 39;
+      if (nx >= 0.24 && nx <= 0.40 && ny >= 0.19 && ny <= 0.81) {
+        r = 255; g = 255; b = 255;
+      } else if (nx >= 0.45 && nx <= 0.78 && ny >= 0.23 && ny <= 0.62) {
+        const relY = Math.abs(ny - 0.425) / 0.195;
+        if ((nx - 0.45) / 0.33 <= 1.0 - relY) {
+          r = 124; g = 58; b = 237;
         }
-        return response;
-      })
-      .catch(() =>
-        caches.match(event.request).then((cached) => cached || caches.match("./index.html"))
-      )
+      }
+      raw[offset++] = r;
+      raw[offset++] = g;
+      raw[offset++] = b;
+      raw[offset++] = 255;
+    }
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(size, 0);
+  ihdr.writeUInt32BE(size, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 6;
+  const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  const idat = zlib.deflateSync(raw, { level: 9 });
+  fs.writeFileSync(
+    file,
+    Buffer.concat([sig, chunk("IHDR", ihdr), chunk("IDAT", idat), chunk("IEND", Buffer.alloc(0))])
   );
-});
+}
+
+makePng("icon-192.png", 192);
+makePng("icon-512.png", 512);
+console.log("Created icon-192.png and icon-512.png");
