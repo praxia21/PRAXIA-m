@@ -213,7 +213,6 @@
     verifyResult.textContent = "Checking record...";
 
     try {
-Use code with caution.
 const res = await fetch("./certificates.json", { cache: "no-store" });
 if (!res.ok) throw new Error("Missing registry");
 const records = await res.json();
