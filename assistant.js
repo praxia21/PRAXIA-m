@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   const cfg = window.PRAXI_CONFIG || {};
   const WAITLIST_URL =
     cfg.waitlistFormUrl ||
@@ -16,12 +16,18 @@
     {
       keywords: ["price", "fee", "cost", "pay", "payment", "transfer", "naira", "3500", "2500", "weekly", "monthly", "bank"],
       reply:
-        `Proposed pricing on the waitlist form is ₦3,500/week (with options to vote for ₦2,500/week or a one-time 2-month plan). Transfer only to official details sent by ${CONTACT_EMAIL}, then submit your reference on payments.html.`
+        "Proposed pricing on the waitlist form is ₦3,500/week (with options to vote for ₦2,500/week or a one-time 2-month plan). Transfer only to official details sent by " +
+        CONTACT_EMAIL +
+        ", then submit your reference on payments.html."
     },
     {
       keywords: ["waitlist", "join", "apply", "register", "signup", "sign", "form", "whatsapp", "group"],
       reply:
-        `Complete the Cohort 1 waitlist form (${WAITLIST_URL}). It takes under 2 minutes, and the official WhatsApp group link (${WHATSAPP_URL}) appears right after you submit.`
+        "Complete the Cohort 1 waitlist form (" +
+        WAITLIST_URL +
+        "). It takes under 2 minutes, and the official WhatsApp group link (" +
+        WHATSAPP_URL +
+        ") appears right after you submit."
     },
     {
       keywords: ["project", "build", "portfolio", "capstone", "demo", "prize", "award", "top"],
@@ -31,7 +37,9 @@
     {
       keywords: ["cert", "certificate", "verify", "upload", "graduate", "graduation", "id"],
       reply:
-        `Certificates are issued from ${CONTACT_EMAIL} only after your capstone project passes review. Use the Verify tab here to check a Certificate ID (like PRAXI-C1-001), or the Upload tab to generate a certificates.json entry.`
+        "Certificates are issued from " +
+        CONTACT_EMAIL +
+        " only after your capstone project passes review. Use the Verify tab here to check a Certificate ID (like PRAXI-C1-001), or the Upload tab to generate a certificates.json entry."
     },
     {
       keywords: ["laptop", "phone", "smartphone", "android", "device", "data", "internet", "beginner", "experience"],
@@ -46,7 +54,9 @@
     {
       keywords: ["contact", "email", "admin", "refund", "complaint", "hello", "hi", "hey"],
       reply:
-        `Hi! I'm the built-in PRAXI assistant. Ask me about fees, projects, laptop requirements, the waitlist, or certificates—or email ${CONTACT_EMAIL} directly.`
+        "Hi! I'm the built-in PRAXI assistant. Ask me about fees, projects, laptop requirements, the waitlist, or certificates—or email " +
+        CONTACT_EMAIL +
+        " directly."
     }
   ];
 
@@ -77,81 +87,57 @@
       return bestEntry.reply;
     }
 
-    return `I didn't catch a match for that. Try asking about Cohort 1 duration, ₦ fees, projects, laptop/data requirements, waitlist signup, or certificates—or email ${CONTACT_EMAIL}.`;
+    return (
+      "I didn't catch a match for that. Try asking about Cohort 1 duration, ₦ fees, projects, laptop/data requirements, waitlist signup, or certificates—or email " +
+      CONTACT_EMAIL +
+      "."
+    );
   }
 
   const root = document.createElement("div");
   root.className = "praxi-bot";
-  root.innerHTML = `
-    <button id="praxiBotToggle" class="praxi-bot-toggle" type="button" aria-expanded="false" aria-controls="praxiBotPanel">
-      Ask PRAXI
-    </button>
-
-    <section id="praxiBotPanel" class="praxi-bot-panel" hidden aria-label="PRAXI built-in assistant and certificate portal">
-      <header class="praxi-bot-head">
-        <div>
-          <strong>PRAXI Assistant</strong>
-          <small>Built-in Q&amp;A &amp; Certificates</small>
-        </div>
-        <button id="praxiBotClose" class="praxi-bot-close" type="button" aria-label="Close assistant">×</button>
-      </header>
-
-      <div class="praxi-bot-tabs" role="tablist">
-        <button type="button" role="tab" aria-selected="true" data-tab="chat">Chat</button>
-        <button type="button" role="tab" aria-selected="false" data-tab="verify">Verify</button>
-        <button type="button" role="tab" aria-selected="false" data-tab="cert">Upload</button>
-      </div>
-
-      <div id="praxiTabChat" class="praxi-bot-body">
-        <div id="praxiMessages" class="praxi-messages" aria-live="polite">
-          <div class="praxi-msg bot">
-            Ask me about PRAXI Cohort 1, weekly tasks, ₦ fees, laptop requirements, or certificates.
-          </div>
-        </div>
-        <form id="praxiChatForm" class="praxi-chat-form">
-          <input id="praxiChatInput" type="text" placeholder="Type your question..." maxlength="500" required>
-          <button class="btn small" type="submit">Send</button>
-        </form>
-      </div>
-
-      <div id="praxiTabVerify" class="praxi-bot-body" hidden>
-        <p class="note">
-          Enter a Cohort 1 Certificate ID to verify issuance. Private student emails are never shown publicly.
-        </p>
-        <form id="praxiVerifyForm" class="praxi-cert-form">
-          <label>
-            Certificate ID
-            <input name="certificateId" type="text" placeholder="PRAXI-C1-001" required>
-          </label>
-          <button class="btn small" type="submit">Verify certificate</button>
-        </form>
-        <div id="praxiVerifyResult" class="praxi-verify-result" role="status" aria-live="polite" hidden></div>
-      </div>
-
-      <div id="praxiTabCert" class="praxi-bot-body" hidden>
-        <p class="note">
-          Validate a PDF or PNG certificate (max 5 MB) and generate its public entry for <code>certificates.json</code>. Save the file inside <code>certificates/</code> and push to GitHub.
-        </p>
-        <form id="praxiCertForm" class="praxi-cert-form">
-          <label>
-            Student full name
-            <input name="studentName" type="text" required>
-          </label>
-          <label>
-            Certificate ID
-            <input name="certificateId" type="text" placeholder="PRAXI-C1-002" required>
-          </label>
-          <label>
-            Certificate file (PDF or PNG, max 5 MB)
-            <input name="file" type="file" accept=".pdf,.png,application/pdf,image/png" required>
-          </label>
-          <button class="btn small" type="submit">Prepare entry</button>
-          <p id="praxiCertStatus" class="note" role="status" aria-live="polite"></p>
-          <textarea id="praxiCertJson" rows="7" readonly hidden aria-label="Generated certificates.json entry"></textarea>
-        </form>
-      </div>
-    </section>
-  `;
+  root.innerHTML = [
+    '<button id="praxiBotToggle" class="praxi-bot-toggle" type="button" aria-expanded="false" aria-controls="praxiBotPanel">Ask PRAXI</button>',
+    '<section id="praxiBotPanel" class="praxi-bot-panel" hidden aria-label="PRAXI built-in assistant and certificate portal">',
+    '  <header class="praxi-bot-head">',
+    '    <div><strong>PRAXI Assistant</strong><small>Built-in Q&amp;A &amp; Certificates</small></div>',
+    '    <button id="praxiBotClose" class="praxi-bot-close" type="button" aria-label="Close assistant">×</button>',
+    '  </header>',
+    '  <div class="praxi-bot-tabs" role="tablist">',
+    '    <button type="button" role="tab" aria-selected="true" data-tab="chat">Chat</button>',
+    '    <button type="button" role="tab" aria-selected="false" data-tab="verify">Verify</button>',
+    '    <button type="button" role="tab" aria-selected="false" data-tab="cert">Upload</button>',
+    '  </div>',
+    '  <div id="praxiTabChat" class="praxi-bot-body">',
+    '    <div id="praxiMessages" class="praxi-messages" aria-live="polite">',
+    '      <div class="praxi-msg bot">Ask me about PRAXI Cohort 1, weekly tasks, ₦ fees, laptop requirements, or certificates.</div>',
+    '    </div>',
+    '    <form id="praxiChatForm" class="praxi-chat-form">',
+    '      <input id="praxiChatInput" type="text" placeholder="Type your question..." maxlength="500" required>',
+    '      <button class="btn small" type="submit">Send</button>',
+    '    </form>',
+    '  </div>',
+    '  <div id="praxiTabVerify" class="praxi-bot-body" hidden>',
+    '    <p class="note">Enter a Cohort 1 Certificate ID to verify issuance. Private student emails are never shown publicly.</p>',
+    '    <form id="praxiVerifyForm" class="praxi-cert-form">',
+    '      <label>Certificate ID<input name="certificateId" type="text" placeholder="PRAXI-C1-001" required></label>',
+    '      <button class="btn small" type="submit">Verify certificate</button>',
+    '    </form>',
+    '    <div id="praxiVerifyResult" class="praxi-verify-result" role="status" aria-live="polite" hidden></div>',
+    '  </div>',
+    '  <div id="praxiTabCert" class="praxi-bot-body" hidden>',
+    '    <p class="note">Validate a PDF or PNG certificate (max 5 MB) and generate its public entry for <code>certificates.json</code>. Save the file inside <code>certificates/</code> and push to GitHub.</p>',
+    '    <form id="praxiCertForm" class="praxi-cert-form">',
+    '      <label>Student full name<input name="studentName" type="text" required></label>',
+    '      <label>Certificate ID<input name="certificateId" type="text" placeholder="PRAXI-C1-002" required></label>',
+    '      <label>Certificate file (PDF or PNG, max 5 MB)<input name="file" type="file" accept=".pdf,.png,application/pdf,image/png" required></label>',
+    '      <button class="btn small" type="submit">Prepare entry</button>',
+    '      <p id="praxiCertStatus" class="note" role="status" aria-live="polite"></p>',
+    '      <textarea id="praxiCertJson" rows="7" readonly hidden aria-label="Generated certificates.json entry"></textarea>',
+    '    </form>',
+    '  </div>',
+    '</section>'
+  ].join("\n");
   document.body.appendChild(root);
 
   const toggle = document.getElementById("praxiBotToggle");
@@ -193,7 +179,7 @@
 
   const addMessage = (text, role) => {
     const div = document.createElement("div");
-    div.className = `praxi-msg ${role}`;
+    div.className = "praxi-msg " + role;
     div.textContent = text;
     messages.appendChild(div);
     messages.scrollTop = messages.scrollHeight;
@@ -227,22 +213,23 @@
     verifyResult.textContent = "Checking record...";
 
     try {
-      const res = await fetch("./certificates.json", { cache: "no-store" });
+Use code with caution.
+const res = await fetch("./certificates.json", { cache: "no-store" });
 if (!res.ok) throw new Error("Missing registry");
 const records = await res.json();
 const record = records[certId];
 if (!record) {
 verifyResult.className = "praxi-verify-result invalid";
-verifyResult.textContent = No certificate found for ${certId}.;
+verifyResult.textContent = "No certificate found for " + certId + ".";
 return;
 }
 verifyResult.className = "praxi-verify-result valid";
 verifyResult.textContent = "";
 [
-Verified: ${record.certificateId},
-Recipient: ${record.studentName},
-Issued: ${record.issuedAt},
-Format: ${record.format}
+"Verified: " + record.certificateId,
+"Recipient: " + record.studentName,
+"Issued: " + record.issuedAt,
+"Format: " + record.format
 ].forEach((line, idx) => {
 const el = document.createElement(idx === 0 ? "strong" : "span");
 el.textContent = line;
@@ -280,19 +267,23 @@ certStatus.textContent = "Choose a PDF or PNG file under 5 MB.";
 return;
 }
 const ext = file.type === "application/pdf" ? "pdf" : "png";
-const filePath = ./certificates/${certId}.${ext};
+const filePath = "./certificates/" + certId + "." + ext;
 const issuedAt = new Date().toISOString().slice(0, 10);
-const entry = {
-[certId]: {
+const entry = {};
+entry[certId] = {
 certificateId: certId,
-studentName,
-issuedAt,
+studentName: studentName,
+issuedAt: issuedAt,
 format: ext.toUpperCase(),
 file: filePath
-}
 };
 certJson.hidden = false;
 certJson.value = JSON.stringify(entry, null, 2);
-certStatus.textContent = Save the file as certificates/${certId}.${ext}, add this entry inside certificates.json, and push to GitHub.;
+certStatus.textContent =
+"Save the file as certificates/" +
+certId +
+"." +
+ext +
+", add this entry inside certificates.json, and push to GitHub.";
 });
 })();
