@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   const params = new URLSearchParams(window.location.search);
   if (params.get("admin") === "1") {
     sessionStorage.setItem("praxi_admin_mode", "1");
@@ -305,4 +305,23 @@ status.textContent = err.message || "Could not reach certificate issuer.";
 }
 });
 }
+})();
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("admin") === "1") {
+    sessionStorage.setItem("praxi_admin_mode", "1");
+  } else if (params.get("admin") === "0") {
+    sessionStorage.removeItem("praxi_admin_mode");
+  }
+  if (window.location.pathname.endsWith("/ai.html")) return;
+
+  const isAdmin = sessionStorage.getItem("praxi_admin_mode") === "1";
+  const link = document.createElement("a");
+  link.href = isAdmin ? "./ai.html?admin=1" : "./ai.html";
+  link.className = "praxi-bot praxi-bot-toggle";
+  link.style.display = "inline-flex";
+  link.style.alignItems = "center";
+  link.style.textDecoration = "none";
+  link.textContent = isAdmin ? "PRAXI AI (Admin)" : "Ask PRAXI AI";
+  document.body.appendChild(link);
 })();
