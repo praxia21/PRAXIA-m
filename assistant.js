@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   const params = new URLSearchParams(window.location.search);
   if (params.get("admin") === "1") {
     sessionStorage.setItem("praxi_admin_mode", "1");
@@ -238,7 +238,6 @@
       const sData = await sRes.json();
       const top = sData.query && sData.query.search && sData.query.search[0];
       if (!top) {
-Use code with caution.
 pending.textContent = "Add RESEARCH_API_KEY in Apps Script Properties to unlock full code generation for any prompt.";
 return;
 }
