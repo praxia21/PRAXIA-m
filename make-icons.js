@@ -19,30 +19,51 @@ function chunk(type, data) {
   return Buffer.concat([len, t, data, crc]);
 }
 
-function makePng(file, size) {
-  const raw = Buffer.alloc(size * (1 + size * 4));
-  let offset = 0;
-  for (let y = 0; y < size; y++) {
-    raw[offset++] = 0;
-    const ny = y / size;
-    for (let x = 0; x < size; x++) {
-      const nx = x / size;
-            let r = 11, g = 16, b = 38; // #0B1026 background
-      if (nx >= 0.24 && nx <= 0.40 && ny >= 0.19 && ny <= 0.81) {
-        r = 248; g = 250; b = 252; // #F8FAFC stem
-      } else if (nx >= 0.45 && nx <= 0.78 && ny >= 0.23 && ny <= 0.62) {
-        const relY = Math.abs(ny - 0.425) / 0.195;
-        if ((nx - 0.45) / 0.33 <= 1.0 - relY) {
-          r = 34; g = 211; b = 238; // #22D3EE chevron
-        }
-      }
+const chevron = [,
+  [27, 12.5],
+,
+ ,
+  [17.5, 12.5],
+  [9, 9]
+];
 
-      raw[offset++] = r;
-      raw[offset++] = g;
-      raw[offset++] = b;
-      raw[offset++] = 255;
+function inPoly(px, py, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i][0], yi = pts[i][1];
+    const xj = pts[j][0], yj = pts[j][1];
+    const hit = ((yi > py) !== (yj > py)) &&
+      (px < ((xj - xi) * (py - yi)) / (yj - yi) + xi);
+    if (hit) inside = !inside;
+  }
+  return inside;
+}
+
+function makePng(file, size) {
+  const scale = (size * 0.62) / 32;
+  const offsetX = (size - 28 * scale) / 2;
+  const offsetY = (size - 32 * scale) / 2;
+  const raw = Buffer.alloc(size * (1 + size * 4));
+  let pos = 0;
+
+  for (let y = 0; y < size; y++) {
+    raw[pos++] = 0;
+    const vy = (y + 0.5 - offsetY) / scale;
+    for (let x = 0; x < size; x++) {
+      const vx = (x + 0.5 - offsetX) / scale;
+      let r = 9, g = 9, b = 20;
+      if (vx >= 0 && vx <= 7 && vy >= 0 && vy <= 32) {
+        r = 255; g = 255; b = 255;
+      } else if (inPoly(vx, vy, chevron)) {
+        r = 124; g = 58; b = 237;
+      }
+      raw[pos++] = r;
+      raw[pos++] = g;
+      raw[pos++] = b;
+      raw[pos++] = 255;
     }
   }
+
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(size, 0);
   ihdr.writeUInt32BE(size, 4);
@@ -58,4 +79,4 @@ function makePng(file, size) {
 
 makePng("icon-192.png", 192);
 makePng("icon-512.png", 512);
-console.log("Created icon-192.png and icon-512.png");
+console.log("Generated matching icon-192.png and icon-512.png");
