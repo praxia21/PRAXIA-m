@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FAQ | PRAXI by PRAXIA</title>
+  <meta name="theme-color" content="#7c3aed">
+  <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <link rel="manifest" href="/PRAXIA-m/manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -12,7 +15,7 @@
   <header class="top">
     <nav class="wrap nav" aria-label="Main navigation">
       <a class="brand" href="./index.html">
-        <svg width="32" height="36" viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Praxi logo" style="flex-shrink: 0;">
+        <svg width="32" height="36" viewBox="0 0 28 32" fill="none" xmlns="http://w3.org" aria-label="Praxi logo" style="flex-shrink: 0;">
           <rect x="0" y="0" width="7" height="32" fill="#FFFFFF"/>
           <path d="M9 2L27 12.5L9 23V16L17.5 12.5L9 9V2Z" fill="#7C3AED"/>
         </svg>
@@ -33,14 +36,12 @@
 
       <div id="links" class="links">
         <a href="./index.html">Home</a>
-        <a href="./about.html">About</a>
         <a href="./programme.html">Programme</a>
         <a href="./projects.html">Projects</a>
+        <a href="./about.html">About</a>
         <a href="./payments.html">Payments</a>
         <a href="./faq.html">FAQ</a>
-        <a href="./terms.html">Terms</a>
-
-        <a class="btn small" data-waitlist-link href="https://docs.google.com/forms/d/e/1FAIpQLSfGzXdqtj0ZhtSMsWZp_GT1qNJsQ69sSA3OqTctVYKYXeOpkw/viewform" target="_blank" rel="noopener noreferrer">Join waitlist</a>
+        <a class="btn small" data-waitlist-link href="https://google.com" target="_blank" rel="noopener noreferrer">Join waitlist</a>
       </div>
     </nav>
   </header>
@@ -80,12 +81,48 @@
         </details>
       </div>
     </section>
+
+    <section id="inquiry" class="wrap section">
+      <div class="heading">
+        <p class="eyebrow">STILL HAVE A QUESTION?</p>
+        <h2>Send an inquiry to PRAXIA</h2>
+        <p>Messages go directly to <a class="card-link" href="mailto:praxia21@gmail.com">praxia21@gmail.com</a>.</p>
+      </div>
+
+      <form id="faqInquiryForm" class="card form" style="max-width: 720px;">
+        <div class="fields">
+          <label>
+            Your full name
+            <input name="name" type="text" required autocomplete="name">
+          </label>
+          <label>
+            Your email address
+            <input name="email" type="email" required autocomplete="email">
+          </label>
+        </div>
+        <label>
+          Topic
+          <select name="topic" required>
+            <option value="Cohort 1 admission">Cohort 1 admission</option>
+            <option value="Fees &amp; transfer verification">Fees &amp; transfer verification</option>
+            <option value="Laptop / smartphone requirements">Laptop / smartphone requirements</option>
+            <option value="Certificates &amp; Demo Day">Certificates &amp; Demo Day</option>
+          </select>
+        </label>
+        <label>
+          Your question
+          <textarea name="message" required placeholder="Type your question here..."></textarea>
+        </label>
+        <button class="btn" type="submit">Send inquiry to praxia21@gmail.com</button>
+        <p id="faqInquiryStatus" class="note" role="status" aria-live="polite"></p>
+      </form>
+    </section>
   </main>
 
   <footer>
     <div class="wrap foot">
       <a class="brand" href="./index.html">
-        <svg width="32" height="36" viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Praxi logo" style="flex-shrink: 0;">
+        <svg width="32" height="36" viewBox="0 0 28 32" fill="none" xmlns="http://w3.org" aria-label="Praxi logo" style="flex-shrink: 0;">
           <rect x="0" y="0" width="7" height="32" fill="#FFFFFF"/>
           <path d="M9 2L27 12.5L9 23V16L17.5 12.5L9 9V2Z" fill="#7C3AED"/>
         </svg>
@@ -96,8 +133,12 @@
       </a>
       <div class="foot-links">
         <a href="./programme.html">Programme</a>
+        <a href="./projects.html">Projects</a>
+        <a href="./about.html">About</a>
         <a href="./payments.html">Payments</a>
+        <a href="./verify.html">Verify</a>
         <a href="./faq.html">FAQ</a>
+        <a href="./terms.html">Terms</a>
         <a href="mailto:praxia21@gmail.com">praxia21@gmail.com</a>
       </div>
       <span>© 2026 Praxia. All rights reserved.</span>
@@ -106,6 +147,56 @@
 
   <script src="./config.js"></script>
   <script src="./app.js"></script>
-   <script src="./assistant.js"></script>
+  <script src="./assistant.js"></script>
+  <script src="/PRAXIA-m/pwa.js"></script>
+  <script>
+    (() => {
+      const form = document.getElementById("faqInquiryForm");
+      const status = document.getElementById("faqInquiryStatus");
+      if (!form || !status) return;
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const name = String(data.get("name") || "").trim();
+        const email = String(data.get("email") || "").trim();
+        const topic = String(data.get("topic") || "General inquiry").trim();
+        const message = String(data.get("message") || "").trim();
+        const cfg = window.PRAXI_CONFIG || {};
+        const backend = (cfg.certIssuerUrl || "").trim();
+        const targetEmail = cfg.paymentContactEmail || "praxia21@gmail.com";
+
+        status.textContent = "Sending inquiry...";
+        if (backend) {
+          try {
+            const res = await fetch(backend, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "inquiry", name, email, topic, message })
+            });
+            const out = await res.json();
+            if (res.ok && out.ok) {
+              status.textContent = "Inquiry sent to " + targetEmail + ". We will reply to " + email + ".";
+              form.reset();
+              return;
+            }
+          } catch {
+            // Fall back to email draft below
+          }
+        }
+
+        const subject = "PRAXI FAQ Inquiry: " + topic + " (" + name + ")";
+        const body = "Name: " + name + "\nEmail: " + email + "\n\n" + message;
+        status.textContent = "Opening email draft to " + targetEmail + "...";
+        window.location.href =
+          "mailto:" +
+          encodeURIComponent(targetEmail) +
+          "?subject=" +
+          encodeURIComponent(subject) +
+          "&body=" +
+          encodeURIComponent(body);
+      });
+    })();
+  </script>
 </body>
 </html>

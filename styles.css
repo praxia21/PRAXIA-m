@@ -876,3 +876,35 @@ button:disabled {
 .praxi-verify-result[hidden] {
   display: none !important;
 }
+
+.praxi-code {
+  margin: 8px 0 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: #090914;
+  border: 1px solid #ffffff22;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.praxi-photo {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  margin-bottom: 6px;
+}
+
+@media (max-width: 520px) {
+  .praxi-bot {
+    right: 10px;
+    bottom: 10px;
+  }
+
+  .praxi-bot-panel {
+    width: calc(100vw - 20px);
+    max-height: 78dvh;
+  }
+}
