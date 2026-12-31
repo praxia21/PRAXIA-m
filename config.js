@@ -21,6 +21,6 @@ window.PRAXI_CONFIG = {
     // { label: "Facebook", url: "https://facebook.com" },
     // { label: "X", url: "https://x.com" }
   ],
-  certIssuerUrl: "https://script.google.com/macros/s/AKfycbxn8Nv7YYkxFimcAAfcTbYxg38GYvPT_CEfSepuY_xnzACO334Q085APfD470V5A2HV2A/execPASTE_YOUR_WEB_APP_EXEC_URL_HERE",
+  certIssuerUrl: "https://script.google.com/macros/s/AKfycbxn8Nv7YYkxFimcAAfcTbYxg38GYvPT_CEfSepuY_xnzACO334Q085APfD470V5A2HV2A/exec",
 
 };
