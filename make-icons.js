@@ -19,19 +19,20 @@ function chunk(type, data) {
   return Buffer.concat([len, t, data, crc]);
 }
 
-const chevron = [,
-  [27, 12.5],
-,
- ,
-  [17.5, 12.5],
-  [9, 9]
+const chevron = [
+  { x: 9, y: 2 },
+  { x: 27, y: 12.5 },
+  { x: 9, y: 23 },
+  { x: 9, y: 16 },
+  { x: 17.5, y: 12.5 },
+  { x: 9, y: 9 }
 ];
 
 function inPoly(px, py, pts) {
   let inside = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const xi = pts[i][0], yi = pts[i][1];
-    const xj = pts[j][0], yj = pts[j][1];
+    const xi = pts[i].x, yi = pts[i].y;
+    const xj = pts[j].x, yj = pts[j].y;
     const hit = ((yi > py) !== (yj > py)) &&
       (px < ((xj - xi) * (py - yi)) / (yj - yi) + xi);
     if (hit) inside = !inside;
