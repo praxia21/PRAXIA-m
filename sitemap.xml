@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://sitemaps.org">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://praxia21.github.io/PRAXIA-m/</loc></url>
-  <url><loc>https://github.io</loc></url>
-  <url><loc>https://github.io</loc></url>
-  <url><loc>https://github.io</loc></url>
-  <url><loc>https://github.io</loc></url>
-  <url><loc>https://github.io</loc></url>
-  <url><loc>https://github.io</loc></url>
-  <url><loc>https://github.io</loc></url>
+  <url><loc>https://praxia21.github.io/PRAXIA-m/programme.html</loc></url>
+  <url><loc>https://praxia21.github.io/PRAXIA-m/projects.html</loc></url>
+  <url><loc>https://praxia21.github.io/PRAXIA-m/about.html</loc></url>
+  <url><loc>https://praxia21.github.io/PRAXIA-m/payments.html</loc></url>
+  <url><loc>https://praxia21.github.io/PRAXIA-m/verify.html</loc></url>
+  <url><loc>https://praxia21.github.io/PRAXIA-m/faq.html</loc></url>
+  <url><loc>https://praxia21.github.io/PRAXIA-m/terms.html</loc></url>
 </urlset>
