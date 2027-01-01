@@ -2,6 +2,8 @@
 import {
   getAuth,
   onAuthStateChanged,
+  setPersistence,
+  browserLocalPersistence,
   GoogleAuthProvider,
   signInWithPopup,
   signInWithEmailAndPassword,
@@ -68,6 +70,7 @@ try {
 
   const app = getApps().length ? getApp() : initializeApp(cfg.firebase);
   const auth = getAuth(app);
+  await setPersistence(auth, browserLocalPersistence).catch(() => {});
   const googleProvider = new GoogleAuthProvider();
   googleProvider.setCustomParameters({ prompt: "select_account" });
 
@@ -217,4 +220,5 @@ try {
     });
   }
 }
+
 
