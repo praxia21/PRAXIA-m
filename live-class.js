@@ -1,6 +1,6 @@
-﻿import { initializeApp, getApps, getApp } from "https://gstatic.com";
-import { getAuth, onAuthStateChanged } from "https://gstatic.com";
-import { getFirestore, doc, onSnapshot, setDoc } from "https://gstatic.com";
+﻿import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const ADMIN_EMAIL = "praxia21@gmail.com";
 const cfg = window.PRAXI_CONFIG || {};
@@ -10,7 +10,7 @@ const byId = (id) => document.getElementById(id);
 const roomSlug = String(liveCfg.roomName || "PRAXI-Cohort1-2027-7K9M2Q")
   .trim()
   .replace(/[^a-zA-Z0-9_-]/g, "-");
-const defaultRoomUrl = "https://ffmuc.net" + encodeURIComponent(roomSlug);
+const defaultRoomUrl = "https://meet.ffmuc.net/" + encodeURIComponent(roomSlug);
 
 function validUrl(u) {
   try {
@@ -225,3 +225,4 @@ if (cfg.firebase && cfg.firebase.apiKey) {
     }
   } catch (_) {}
 }
+

@@ -1,5 +1,5 @@
-﻿import { initializeApp, getApps, getApp } from "https://gstatic.com";
-import { getAuth, onAuthStateChanged } from "https://gstatic.com";
+﻿import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const ADMIN_EMAIL = "praxia21@gmail.com";
 const page = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
@@ -62,18 +62,18 @@ function applyUserState(user) {
   }
 }
 
-Use code with caution.
 removeAdminLinks();
+
 const cfg = window.PRAXI_CONFIG || {};
 if (cfg.firebase && cfg.firebase.apiKey) {
-try {
-const app = getApps().length ? getApp() : initializeApp(cfg.firebase);
-const auth = getAuth(app);
-onAuthStateChanged(auth, async (user) => {
-if (user) {
-try { await user.reload(); } catch () {}
-}
-applyUserState(user);
-});
-} catch () {}
+  try {
+    const app = getApps().length ? getApp() : initializeApp(cfg.firebase);
+    const auth = getAuth(app);
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        try { await user.reload(); } catch (_) {}
+      }
+      applyUserState(user);
+    });
+  } catch (_) {}
 }
