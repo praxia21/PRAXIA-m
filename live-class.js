@@ -1,6 +1,6 @@
-﻿import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+﻿import { initializeApp, getApps, getApp } from "https://gstatic.com";
+import { getAuth, onAuthStateChanged } from "https://gstatic.com";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://gstatic.com";
 
 const ADMIN_EMAIL = "praxia21@gmail.com";
 const cfg = window.PRAXI_CONFIG || {};
@@ -10,7 +10,7 @@ const byId = (id) => document.getElementById(id);
 const roomSlug = String(liveCfg.roomName || "PRAXI-Cohort1-2027-7K9M2Q")
   .trim()
   .replace(/[^a-zA-Z0-9_-]/g, "-");
-const defaultRoomUrl = "https://meet.ffmuc.net/" + encodeURIComponent(roomSlug);
+const defaultRoomUrl = "https://ffmuc.net" + encodeURIComponent(roomSlug);
 
 function validUrl(u) {
   try {
@@ -110,32 +110,26 @@ function renderLive() {
   if (badge) {
     badge.textContent = state.active
       ? "LIVE NOW — Lesson started by admin"
-      : "Waiting for admin to start lesson";
+      : "Live classroom ready";
   }
   if (help) {
     if (state.active) {
       help.textContent = "Lesson is live. Tap 'Enter live classroom ↗' to join.";
     } else if (isAdmin) {
-      help.textContent = "Signed in as verified admin (" + signedEmail + "). Click 'Initiate & launch lesson ↗' below.";
+      help.textContent = "Verified admin (" + signedEmail + "). Click 'Initiate & launch lesson ↗' below to start and open the room.";
     } else if (signedEmail) {
-      help.textContent = "Signed in as " + signedEmail + ". Only " + ADMIN_EMAIL + " can start the lesson.";
+      help.textContent = "Signed in as " + signedEmail + ". Tap 'Enter live classroom ↗' to open the room.";
     } else {
-      help.textContent = "Sign in with " + ADMIN_EMAIL + " to start the lesson.";
+      help.textContent = "Tap 'Enter live classroom ↗' to open the room. Only " + ADMIN_EMAIL + " sees admin controls.";
     }
   }
   if (joinLink) {
     joinLink.classList.remove("disabled-link");
     joinLink.removeAttribute("aria-disabled");
-    if (state.active || isAdmin) {
-      joinLink.href = url;
-      joinLink.target = "_blank";
-      joinLink.rel = "noopener noreferrer";
-      joinLink.textContent = state.active ? "Enter live classroom ↗" : "Open reserved room ↗";
-    } else {
-      joinLink.href = url;
-      joinLink.target = "_blank"; joinLink.rel = "noopener noreferrer";
-      joinLink.textContent = "Enter live classroom ↗";
-    }
+    joinLink.href = url;
+    joinLink.target = "_blank";
+    joinLink.rel = "noopener noreferrer";
+    joinLink.textContent = "Enter live classroom ↗";
   }
   if (adminDetails) {
     adminDetails.hidden = !isAdmin;
@@ -179,54 +173,55 @@ if (cfg.firebase && cfg.firebase.apiKey) {
         isAdmin = user.emailVerified === true && signedEmail.toLowerCase() === ADMIN_EMAIL;
       } else {
         signedEmail = "";
-Use code with caution.
-isAdmin = false;
-}
-renderLive();
-});
-if (adminForm) {
-adminForm.addEventListener("submit", async (e) => {
-e.preventDefault();
-if (!isAdmin) return;
-const custom = urlInput && urlInput.value.trim();
-const targetUrl = custom && validUrl(custom) ? custom : defaultRoomUrl;
-const nextTopic =
-(topicInput && topicInput.value.trim()) ||
-liveCfg.topic ||
-"Weekly Live Debugging & Q&A";
-state = { active: true, topic: nextTopic, meetingUrl: targetUrl };
-renderLive();
-if (adminStatus) adminStatus.textContent = "Opening classroom...";
-try {
-await Promise.race([
-setDoc(liveRef, {
-active: true,
-topic: nextTopic,
-meetingUrl: targetUrl,
-updatedAt: new Date().toISOString()
-}),
-new Promise((resolve) => setTimeout(resolve, 1200))
-]);
-} catch (_) {}
-window.location.href = targetUrl;
-});
-}
-if (stopBtn) {
-stopBtn.addEventListener("click", async () => {
-if (!isAdmin) return;
-state.active = false;
-renderLive();
-try {
-await Promise.race([
-setDoc(liveRef, { active: false, updatedAt: new Date().toISOString() }, { merge: true }),
-new Promise((resolve) => setTimeout(resolve, 1200))
-]);
-if (adminStatus) adminStatus.textContent = "Lesson ended.";
-} catch () {}
-});
-}
-} catch () {}
-}
+        isAdmin = false;
+      }
+      renderLive();
+    });
 
+    if (adminForm) {
+      adminForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!isAdmin) return;
+        const custom = urlInput && urlInput.value.trim();
+        const targetUrl = custom && validUrl(custom) ? custom : defaultRoomUrl;
+        const nextTopic =
+          (topicInput && topicInput.value.trim()) ||
+          liveCfg.topic ||
+          "Weekly Live Debugging & Q&A";
 
+        state = { active: true, topic: nextTopic, meetingUrl: targetUrl };
+        renderLive();
+        if (adminStatus) adminStatus.textContent = "Opening classroom...";
 
+        try {
+          await Promise.race([
+            setDoc(liveRef, {
+              active: true,
+              topic: nextTopic,
+              meetingUrl: targetUrl,
+              updatedAt: new Date().toISOString()
+            }),
+            new Promise((resolve) => setTimeout(resolve, 1200))
+          ]);
+        } catch (_) {}
+
+        window.location.href = targetUrl;
+      });
+    }
+
+    if (stopBtn) {
+      stopBtn.addEventListener("click", async () => {
+        if (!isAdmin) return;
+        state.active = false;
+        renderLive();
+        try {
+          await Promise.race([
+            setDoc(liveRef, { active: false, updatedAt: new Date().toISOString() }, { merge: true }),
+            new Promise((resolve) => setTimeout(resolve, 1200))
+          ]);
+          if (adminStatus) adminStatus.textContent = "Lesson ended.";
+        } catch (_) {}
+      });
+    }
+  } catch (_) {}
+}
