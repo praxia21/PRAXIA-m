@@ -125,6 +125,26 @@ function drawCertificate(record) {
   ctx.stroke();
   ctx.fillStyle = "#f8fafc";
   ctx.font = "700 24px system-ui, -apple-system, Arial, sans-serif";
+  ctx.save();
+  ctx.strokeStyle = "#e2d9ff";
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(212, 898);
+  ctx.bezierCurveTo(222, 836, 252, 834, 248, 868);
+  ctx.bezierCurveTo(244, 888, 222, 884, 224, 874);
+  ctx.bezierCurveTo(256, 864, 270, 888, 286, 876);
+  ctx.bezierCurveTo(302, 862, 318, 890, 336, 872);
+  ctx.bezierCurveTo(352, 858, 368, 892, 386, 874);
+  ctx.bezierCurveTo(404, 860, 424, 892, 446, 876);
+  ctx.bezierCurveTo(472, 862, 502, 884, 536, 868);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(246, 902);
+  ctx.quadraticCurveTo(385, 892, 528, 899);
+  ctx.stroke();
+  ctx.restore();
   ctx.fillText("PRAXIA Programme Lead", 190, 956);
   ctx.fillStyle = "#94a3b8";
   ctx.font = "400 20px system-ui, -apple-system, Arial, sans-serif";
@@ -235,3 +255,4 @@ if (emailBtn) {
     window.location.href = "mailto:" + encodeURIComponent(lastCert.studentEmail) + "?subject=" + subject + "&body=" + body;
   });
 }
+
