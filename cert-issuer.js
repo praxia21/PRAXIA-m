@@ -65,121 +65,152 @@ function drawCertificate(record) {
   const w = canvas.width;
   const h = canvas.height;
 
-  const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, "#0b0b18");
-  bg.addColorStop(0.55, "#171433");
-  bg.addColorStop(1, "#090914");
-  ctx.fillStyle = bg;
+  // Crisp white paper background
+  ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, w, h);
 
-  ctx.strokeStyle = "#8b5cf6";
-  ctx.lineWidth = 10;
+  // Double black ink border
+  ctx.strokeStyle = "#111111";
+  ctx.lineWidth = 8;
   ctx.strokeRect(44, 44, w - 88, h - 88);
 
-  ctx.strokeStyle = "rgba(196, 181, 253, 0.48)";
+  ctx.strokeStyle = "#222222";
   ctx.lineWidth = 2;
-  ctx.strokeRect(68, 68, w - 136, h - 136);
+  ctx.strokeRect(66, 66, w - 132, h - 132);
 
+  // Header & title in black ink
   ctx.textAlign = "center";
-  ctx.fillStyle = "#c4b5fd";
-  ctx.font = "700 26px system-ui, -apple-system, Arial, sans-serif";
+  ctx.fillStyle = "#111111";
+  ctx.font = "700 26px Georgia, 'Times New Roman', serif";
   ctx.fillText("PRAXI BY PRAXIA  •  8-WEEK INTENSIVE CODING COHORT", w / 2, 166);
 
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "800 66px system-ui, -apple-system, Arial, sans-serif";
-  ctx.fillText("CERTIFICATE OF COMPLETION", w / 2, 274);
+  ctx.fillStyle = "#000000";
+  ctx.font = "700 62px Georgia, 'Times New Roman', serif";
+  ctx.fillText("CERTIFICATE OF COMPLETION", w / 2, 272);
 
-  ctx.fillStyle = "#a1a1b5";
-  ctx.font = "400 28px system-ui, -apple-system, Arial, sans-serif";
-  ctx.fillText("This certifies that", w / 2, 376);
+  ctx.fillStyle = "#222222";
+  ctx.font = "italic 28px Georgia, 'Times New Roman', serif";
+  ctx.fillText("This certifies that", w / 2, 372);
 
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "800 72px system-ui, -apple-system, Arial, sans-serif";
-  ctx.fillText(record.studentName, w / 2, 486);
+  ctx.fillStyle = "#000000";
+  ctx.font = "700 72px Georgia, 'Times New Roman', serif";
+  ctx.fillText(record.studentName, w / 2, 482);
 
-  ctx.strokeStyle = "#7c3aed";
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#111111";
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.moveTo(w / 2 - 360, 518);
-  ctx.lineTo(w / 2 + 360, 518);
+  ctx.moveTo(w / 2 - 360, 514);
+  ctx.lineTo(w / 2 + 360, 514);
   ctx.stroke();
 
-  ctx.fillStyle = "#cbd5e1";
-  ctx.font = "400 27px system-ui, -apple-system, Arial, sans-serif";
-  ctx.fillText("has successfully completed the 8-week training programme and approved capstone project in", w / 2, 594);
+  ctx.fillStyle = "#111111";
+  ctx.font = "400 26px Georgia, 'Times New Roman', serif";
+  ctx.fillText("has successfully completed the 8-week training programme and approved capstone project in", w / 2, 588);
 
-  ctx.fillStyle = "#c4b5fd";
-  ctx.font = "700 40px system-ui, -apple-system, Arial, sans-serif";
-  ctx.fillText(record.track, w / 2, 668);
+  ctx.fillStyle = "#000000";
+  ctx.font = "700 40px Georgia, 'Times New Roman', serif";
+  ctx.fillText(record.track, w / 2, 662);
 
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "500 24px system-ui, -apple-system, Arial, sans-serif";
-  ctx.fillText("Issued on " + formatReadableDate(record.date) + "   •   Certificate ID: " + record.certId, w / 2, 746);
+  ctx.fillStyle = "#222222";
+  ctx.font = "400 23px Georgia, 'Times New Roman', serif";
+  ctx.fillText("Issued on " + formatReadableDate(record.date) + "   •   Certificate ID: " + record.certId, w / 2, 738);
 
+  // Official circular ink stamp in bottom center
+  const sx = w / 2;
+  const sy = 900;
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.rotate(-0.12);
+  ctx.strokeStyle = "#111111";
+  ctx.fillStyle = "#111111";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(0, 0, 92, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(0, 0, 80, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.font = "700 15px system-ui, Arial, sans-serif";
+  ctx.fillText("PRAXIA ACADEMY", 0, -40);
+  ctx.font = "800 20px system-ui, Arial, sans-serif";
+  ctx.fillText("OFFICIAL SEAL", 0, 6);
+  ctx.font = "600 13px system-ui, Arial, sans-serif";
+  ctx.fillText("VERIFIED • " + new Date().getFullYear(), 0, 42);
+  ctx.restore();
+
+  // Left signatory line & fixed black-ink signature
   ctx.textAlign = "left";
-  ctx.strokeStyle = "#475569";
+  ctx.strokeStyle = "#111111";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(190, 916);
-  ctx.lineTo(570, 916);
+  ctx.moveTo(150, 916);
+  ctx.lineTo(540, 916);
   ctx.stroke();
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "700 24px system-ui, -apple-system, Arial, sans-serif";
+
   ctx.save();
-  ctx.strokeStyle = "#e2d9ff";
-  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#0a0a0a";
+  ctx.lineWidth = 3.8;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   ctx.beginPath();
-  ctx.moveTo(212, 898);
-  ctx.bezierCurveTo(222, 836, 252, 834, 248, 868);
-  ctx.bezierCurveTo(244, 888, 222, 884, 224, 874);
-  ctx.bezierCurveTo(256, 864, 270, 888, 286, 876);
-  ctx.bezierCurveTo(302, 862, 318, 890, 336, 872);
-  ctx.bezierCurveTo(352, 858, 368, 892, 386, 874);
-  ctx.bezierCurveTo(404, 860, 424, 892, 446, 876);
-  ctx.bezierCurveTo(472, 862, 502, 884, 536, 868);
+  ctx.moveTo(175, 898);
+  ctx.bezierCurveTo(185, 836, 215, 834, 211, 868);
+  ctx.bezierCurveTo(207, 888, 185, 884, 187, 874);
+  ctx.bezierCurveTo(219, 864, 233, 888, 249, 876);
+  ctx.bezierCurveTo(265, 862, 281, 890, 299, 872);
+  ctx.bezierCurveTo(315, 858, 331, 892, 349, 874);
+  ctx.bezierCurveTo(367, 860, 387, 892, 409, 876);
+  ctx.bezierCurveTo(435, 862, 465, 884, 499, 868);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(246, 902);
-  ctx.quadraticCurveTo(385, 892, 528, 899);
+  ctx.moveTo(209, 902);
+  ctx.quadraticCurveTo(348, 892, 491, 899);
   ctx.stroke();
   ctx.restore();
-  ctx.fillText("Office of the Programme Director", 190, 956);
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "400 20px system-ui, -apple-system, Arial, sans-serif";
-  ctx.fillText("PRAXIA Academy • Academic Board", 190, 990);
 
+  ctx.fillStyle = "#000000";
+  ctx.font = "700 23px Georgia, 'Times New Roman', serif";
+  ctx.fillText("Office of the Programme Director", 150, 956);
+  ctx.fillStyle = "#222222";
+  ctx.font = "400 19px Georgia, 'Times New Roman', serif";
+  ctx.fillText("PRAXIA Academy • Academic Board", 150, 988);
+
+  // Right signatory line & distinct second black-ink signature
   ctx.textAlign = "right";
+  ctx.strokeStyle = "#111111";
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(w - 570, 916);
-  ctx.lineTo(w - 190, 916);
+  ctx.moveTo(w - 540, 916);
+  ctx.lineTo(w - 150, 916);
   ctx.stroke();
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "700 24px system-ui, -apple-system, Arial, sans-serif";
+
   ctx.save();
-  ctx.strokeStyle = "#c4b5fd";
-  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#0a0a0a";
+  ctx.lineWidth = 3.8;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   ctx.beginPath();
-  ctx.moveTo(w - 535, 868);
-  ctx.bezierCurveTo(w - 505, 826, w - 480, 902, w - 455, 858);
-  ctx.bezierCurveTo(w - 432, 824, w - 418, 896, w - 392, 868);
-  ctx.bezierCurveTo(w - 368, 844, w - 352, 892, w - 322, 864);
-  ctx.bezierCurveTo(w - 292, 842, w - 266, 886, w - 224, 860);
+  ctx.moveTo(w - 510, 868);
+  ctx.bezierCurveTo(w - 480, 826, w - 455, 902, w - 430, 858);
+  ctx.bezierCurveTo(w - 407, 824, w - 393, 896, w - 367, 868);
+  ctx.bezierCurveTo(w - 343, 844, w - 327, 892, w - 297, 864);
+  ctx.bezierCurveTo(w - 267, 842, w - 241, 886, w - 199, 860);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(w - 510, 896);
-  ctx.bezierCurveTo(w - 415, 908, w - 310, 884, w - 216, 895);
+  ctx.moveTo(w - 485, 896);
+  ctx.bezierCurveTo(w - 390, 908, w - 285, 884, w - 191, 895);
   ctx.stroke();
   ctx.restore();
-  ctx.fillText("Official Cohort Seal", w - 190, 956);
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "400 20px system-ui, -apple-system, Arial, sans-serif";
-  ctx.fillText("Verified Capstone Approval", w - 190, 990);
-}
 
+  ctx.fillStyle = "#000000";
+  ctx.font = "700 23px Georgia, 'Times New Roman', serif";
+  ctx.fillText("Official Cohort Seal", w - 150, 956);
+  ctx.fillStyle = "#222222";
+  ctx.font = "400 19px Georgia, 'Times New Roman', serif";
+  ctx.fillText("Verified Capstone Approval", w - 150, 988);
+}
 if (cfg.firebase && cfg.firebase.apiKey) {
   try {
     const app = getApps().length ? getApp() : initializeApp(cfg.firebase);
@@ -272,6 +303,7 @@ if (emailBtn) {
     window.location.href = "mailto:" + encodeURIComponent(lastCert.studentEmail) + "?subject=" + subject + "&body=" + body;
   });
 }
+
 
 
 
