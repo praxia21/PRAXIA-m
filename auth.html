@@ -1,0 +1,73 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | PRAXI by PRAXIA</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="top">
+    <nav class="wrap nav" aria-label="Main navigation">
+      <a class="brand" href="./index.html">
+        <span class="mark" aria-hidden="true">P</span>
+        <span><b>PRAXI</b><small>BY PRAXIA</small></span>
+      </a>
+      <button id="hamb" class="hamb" type="button" aria-expanded="false" aria-controls="links" aria-label="Open navigation">☰</button>
+      <div id="links" class="links">
+        <a href="./index.html">Home</a>
+        <a href="./programme.html">Programme</a>
+        <a href="./payments.html">Payments</a>
+        <a href="./certificates.html">Certificates</a>
+        <a href="./faq.html">FAQ</a>
+        <a href="./auth.html">Account</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap section">
+    <div class="heading">
+      <p class="eyebrow">PRAXI ACCOUNT</p>
+      <h1>Sign in or create an account</h1>
+      <p>Verified accounts replace browser passcodes for student access and admin controls.</p>
+    </div>
+
+    <div id="signedOutView" class="card form" style="max-width:480px">
+      <div class="live-controls">
+        <button id="modeSignIn" class="btn small" type="button">Sign in</button>
+        <button id="modeSignUp" class="btn small ghost" type="button">Sign up</button>
+      </div>
+
+      <form id="authForm" class="form">
+        <label>
+          Email address
+          <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </label>
+        <label>
+          Password
+          <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Minimum 6 characters" required>
+        </label>
+        <button id="authSubmitBtn" class="btn" type="submit">Sign in</button>
+        <button id="resetPassBtn" class="btn ghost" type="button">Send password reset email</button>
+        <p id="authStatus" class="note" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <div id="signedInView" class="card form" style="max-width:480px" hidden>
+      <p class="eyebrow" id="accountRoleBadge">STUDENT ACCOUNT</p>
+      <h2 id="accountEmailText" style="margin:0"></h2>
+      <p id="accountVerifyNote" class="note"></p>
+      <div class="live-controls">
+        <a class="btn" href="./programme.html">Go to Programme</a>
+        <button id="signOutBtn" class="btn ghost" type="button">Sign out</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+  <script type="module" src="./auth.js"></script>
+</body>
+</html>
