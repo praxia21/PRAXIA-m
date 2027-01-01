@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   const cfg = window.PRAXI_CONFIG || {};
 
   // Mobile navigation toggle
@@ -245,3 +245,4 @@
   }
 
 })();
+
