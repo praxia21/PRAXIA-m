@@ -35,11 +35,9 @@
   const adminForm = byId("adminLessonForm");
   const passInput = byId("adminPassInput");
   const topicInput = byId("adminTopicInput");
-  const startBtn = byId("adminStartBtn");
   const stopBtn = byId("adminStopBtn");
   const adminStatus = byId("adminStatus");
 
-  // Support ?admin=1 in the URL so you can jump straight to the admin box
   if (adminDetails && new URLSearchParams(window.location.search).get("admin") === "1") {
     adminDetails.open = true;
   }
@@ -58,14 +56,14 @@
     if (badge) badge.textContent = live ? "LIVE NOW — Lesson started by admin" : "Waiting for admin to initiate lesson";
     if (help) {
       help.textContent = live
-        ? "Tap 'Join video class ↗' to open the live room with full mic, camera, and screen share, or load the embedded room below."
+        ? "Lesson is unlocked. Tap 'Enter live classroom ↗' to enter the room now, or load the player below."
         : "Students cannot start this class. Only the PRAXIA admin can initiate the lesson below.";
     }
 
     if (joinLink) {
       if (live) {
         joinLink.href = meetingUrl;
-        joinLink.textContent = "Join video class ↗";
+        joinLink.textContent = "Enter live classroom ↗";
         joinLink.classList.remove("disabled-link");
         joinLink.removeAttribute("aria-disabled");
       } else {
@@ -76,16 +74,12 @@
       }
     }
 
-    if (playerBtn) {
-      playerBtn.hidden = !live;
-    }
-
+    if (playerBtn) playerBtn.hidden = !live;
     if (!live && playerWrap) {
       playerWrap.replaceChildren();
       playerWrap.hidden = true;
       if (playerBtn) playerBtn.textContent = "Load video player here";
     }
-
     if (stopBtn) {
       stopBtn.hidden = localStorage.getItem(storeKey) !== "1";
     }
@@ -96,7 +90,7 @@
       if (!isLive()) {
         e.preventDefault();
         if (adminDetails) adminDetails.open = true;
-        if (adminStatus) adminStatus.textContent = "Lesson has not been initiated yet. Enter the admin passcode to start it.";
+        if (adminStatus) adminStatus.textContent = "Enter admin passcode PRAXIA21 below and click Initiate & launch lesson.";
       }
     });
   }
@@ -148,10 +142,6 @@
         if (adminStatus) adminStatus.textContent = "Wrong passcode. Only the PRAXIA admin can initiate the lesson.";
         return;
       }
-      if (expected && !hashed) {
-        if (adminStatus) adminStatus.textContent = "Open this page over HTTPS (your GitHub Pages URL) to verify the admin passcode.";
-        return;
-      }
       localStorage.setItem(storeKey, "1");
       if (topicInput && topicInput.value.trim()) {
         localStorage.setItem(topicKey, topicInput.value.trim());
@@ -159,9 +149,16 @@
       passInput.value = "";
       updateUI();
       if (adminStatus) {
-        adminStatus.textContent = "Lesson initiated! Opening the live video room now (or tap 'Join video class ↗' above).";
+        adminStatus.replaceChildren();
+        const msg = document.createTextNode("Lesson started! ");
+        const direct = document.createElement("a");
+        direct.href = meetingUrl;
+        direct.target = "_blank";
+        direct.rel = "noopener noreferrer";
+        direct.className = "card-link";
+        direct.textContent = "Tap here to enter the classroom now ↗";
+        adminStatus.append(msg, direct);
       }
-      window.open(meetingUrl, "_blank", "noopener,noreferrer");
     });
   }
 

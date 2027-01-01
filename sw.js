@@ -1,4 +1,4 @@
-const fs = require("fs");
+﻿const fs = require("fs");
 const zlib = require("zlib");
 
 function crc32(buf) {
@@ -58,3 +58,4 @@ function makePng(file, size) {
 makePng("icon-192.png", 192);
 makePng("icon-512.png", 512);
 console.log("Created icon-192.png and icon-512.png");
+
