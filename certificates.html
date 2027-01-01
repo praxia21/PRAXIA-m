@@ -1,0 +1,86 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificates | PRAXI by PRAXIA</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="top">
+    <nav class="wrap nav" aria-label="Main navigation">
+      <a class="brand" href="./index.html">
+        <span class="mark" aria-hidden="true">P</span>
+        <span><b>PRAXI</b><small>BY PRAXIA</small></span>
+      </a>
+      <button id="hamb" class="hamb" type="button" aria-expanded="false" aria-controls="links" aria-label="Open navigation">☰</button>
+      <div id="links" class="links">
+        <a href="./index.html">Home</a>
+        <a href="./programme.html">Programme</a>
+        <a href="./payments.html">Payments</a>
+        <a href="./certificates.html">Certificates</a>
+        <a href="./faq.html">FAQ</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap section">
+    <div class="heading">
+      <p class="eyebrow">ADMIN ONLY</p>
+      <h1>Official Certificate Generator</h1>
+      <p>Enter your admin passcode to create and send a graduate's 8-week certificate.</p>
+    </div>
+
+    <form id="certUnlockForm" class="card form" style="max-width:480px">
+      <label>
+        Admin passcode
+        <input id="certPassInput" type="password" placeholder="Enter passcode" required>
+      </label>
+      <button class="btn" type="submit">Unlock</button>
+      <p id="certLockStatus" class="note" role="status"></p>
+    </form>
+
+    <div id="certAdminPanel" class="form" hidden>
+      <form id="certIssueForm" class="card form">
+        <div class="fields">
+          <label>
+            Student full name
+            <input id="certStudentName" type="text" required>
+          </label>
+          <label>
+            Student email
+            <input id="certStudentEmail" type="email" required>
+          </label>
+          <label>
+            Track
+            <select id="certTrack">
+              <option>Frontend Web Development</option>
+              <option>Backend Development</option>
+              <option>Full-Stack Development</option>
+              <option>AI-Assisted Coding Cohort</option>
+            </select>
+          </label>
+          <label>
+            Completion date
+            <input id="certDate" type="date" required>
+          </label>
+        </div>
+        <div class="live-controls">
+          <button class="btn" type="submit">Create certificate</button>
+          <button id="certDownloadBtn" class="btn ghost" type="button" disabled>Download image</button>
+          <button id="certEmailBtn" class="btn ghost" type="button" disabled>Open email draft</button>
+        </div>
+        <p id="certIssueStatus" class="note" role="status"></p>
+      </form>
+
+      <div class="card">
+        <canvas id="certCanvas" width="1600" height="1130" style="width:100%;height:auto;border-radius:12px"></canvas>
+      </div>
+    </div>
+  </main>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+  <script src="./cert-generator.js"></script>
+</body>
+</html>
