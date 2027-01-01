@@ -227,3 +227,4 @@ if (adminStatus) adminStatus.textContent = "Lesson ended.";
 }
 } catch () {}
 }
+
