@@ -1,9 +1,17 @@
 ﻿(() => {
   "use strict";
 
+  const FALLBACK_HASH = "d2df6ecbeded04699d8753963997e03c05ec3f0c2c5ba1553340857a715cc1a3";
   const cfg = window.PRAXI_CONFIG || {};
   const liveCfg = cfg.liveClass || {};
   const byId = (id) => document.getElementById(id);
+
+  // Clear stale Service Worker caches for the live classroom page
+  if ("caches" in window) {
+    caches.keys().then((keys) => {
+      keys.forEach((k) => caches.delete(k));
+    }).catch(() => {});
+  }
 
   const roomSlug = String(liveCfg.roomName || "PRAXI-Cohort1-Live-Class")
     .trim()
@@ -72,10 +80,14 @@
     const live = isLive();
     const url = activeUrl();
     if (topicEl) topicEl.textContent = currentTopic();
-    if (badge) badge.textContent = live ? "LIVE NOW — Lesson started by admin" : "Waiting for admin to initiate lesson";
+    if (badge) {
+      badge.textContent = live
+        ? "LIVE NOW — Lesson started by admin"
+        : "Waiting for admin to initiate lesson";
+    }
     if (help) {
       help.textContent = live
-        ? "Lesson is unlocked. Tap 'Enter live classroom ↗' for full camera/mic/screen share, or load the player below."
+        ? "Lesson is unlocked. Click 'Enter live classroom ↗' to open the room in a new tab, or click 'Load video player here'."
         : "Students cannot start this class. Only the PRAXIA admin can initiate the lesson below.";
     }
 
@@ -109,7 +121,9 @@
       if (!isLive()) {
         e.preventDefault();
         if (adminDetails) adminDetails.open = true;
-        if (adminStatus) adminStatus.textContent = "Enter admin passcode below and click Initiate & launch lesson.";
+        if (adminStatus) {
+          adminStatus.textContent = "Enter the admin passcode below and click Initiate & launch lesson.";
+        }
       }
     });
   }
@@ -143,53 +157,61 @@
     if (window.crypto && window.crypto.subtle) {
       const buf = new TextEncoder().encode(value);
       const digest = await window.crypto.subtle.digest("SHA-256", buf);
-      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
     }
     return null;
   }
 
-  if (adminForm && passInput) {
-    adminForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        const entered = passInput.value.trim().toUpperCase();
-        const expected = String(liveCfg.adminPassHash || "").trim().toLowerCase();
-        if (!entered) {
-          if (adminStatus) adminStatus.textContent = "Enter your admin passcode first.";
-          return;
-        }
-        const hashed = await hashPasscode(entered);
-        if (expected && hashed !== null && hashed !== expected) {
-          if (adminStatus) adminStatus.textContent = "Wrong passcode. Only the PRAXIA admin can initiate the lesson.";
-          return;
-        }
-        safeSet(storeKey, "1");
-        if (topicInput && topicInput.value.trim()) {
-          safeSet(topicKey, topicInput.value.trim());
-        }
-        if (urlInput && urlInput.value.trim() && validUrl(urlInput.value.trim())) {
-          safeSet(urlKey, urlInput.value.trim());
-        } else {
-          safeDel(urlKey);
-        }
-        passInput.value = "";
-        updateUI();
-        if (adminStatus) {
-          adminStatus.replaceChildren();
-          const msg = document.createTextNode("Lesson started! ");
-          const direct = document.createElement("a");
-          direct.href = activeUrl();
-          direct.target = "_blank";
-          direct.rel = "noopener noreferrer";
-          direct.className = "card-link";
-          direct.textContent = "Tap here to enter the classroom now ↗";
-          adminStatus.append(msg, direct);
-        }
-      } catch (err) {
-        if (adminStatus) {
-          adminStatus.textContent = "Error starting lesson: " + (err && err.message ? err.message : String(err));
-        }
+  async function startLesson() {
+    try {
+      const entered = passInput ? passInput.value.trim().toUpperCase() : "";
+      const expected = String(liveCfg.adminPassHash || FALLBACK_HASH).trim().toLowerCase();
+      if (!entered) {
+        if (adminStatus) adminStatus.textContent = "Type your admin passcode first.";
+        return;
       }
+      const hashed = await hashPasscode(entered);
+      const valid = hashed !== null ? hashed === expected : entered === "PRAXIA21";
+      if (!valid) {
+        if (adminStatus) adminStatus.textContent = "Wrong passcode. Only the PRAXIA admin can initiate the lesson.";
+        return;
+      }
+      safeSet(storeKey, "1");
+      if (topicInput && topicInput.value.trim()) {
+        safeSet(topicKey, topicInput.value.trim());
+      }
+      const custom = urlInput ? urlInput.value.trim() : "";
+      if (custom && validUrl(custom)) {
+        safeSet(urlKey, custom);
+      } else {
+        safeDel(urlKey);
+      }
+      if (passInput) passInput.value = "";
+      updateUI();
+      if (adminStatus) {
+        adminStatus.replaceChildren();
+        adminStatus.append(document.createTextNode("Lesson is LIVE! "));
+        const direct = document.createElement("a");
+        direct.href = activeUrl();
+        direct.target = "_blank";
+        direct.rel = "noopener noreferrer";
+        direct.className = "card-link";
+        direct.textContent = "Open classroom now (" + activeUrl() + ") ↗";
+        adminStatus.append(direct);
+      }
+    } catch (err) {
+      if (adminStatus) {
+        adminStatus.textContent = "Error: " + (err && err.message ? err.message : String(err));
+      }
+    }
+  }
+
+  if (adminForm) {
+    adminForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      startLesson();
     });
   }
 
