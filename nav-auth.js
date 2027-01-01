@@ -1,5 +1,5 @@
-﻿import { initializeApp, getApps, getApp } from "https://gstatic.com";
-import { getAuth, onAuthStateChanged } from "https://gstatic.com";
+﻿import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const ADMIN_EMAIL = "praxia21@gmail.com";
 const page = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
@@ -77,3 +77,4 @@ if (cfg.firebase && cfg.firebase.apiKey) {
     });
   } catch (_) {}
 }
+

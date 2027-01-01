@@ -132,9 +132,9 @@ function renderLive() {
       joinLink.rel = "noopener noreferrer";
       joinLink.textContent = state.active ? "Enter live classroom ↗" : "Open reserved room ↗";
     } else {
-      joinLink.href = "./auth.html?next=./programme.html";
-      joinLink.removeAttribute("target");
-      joinLink.textContent = "Admin sign in ↗";
+      joinLink.href = url;
+      joinLink.target = "_blank"; joinLink.rel = "noopener noreferrer";
+      joinLink.textContent = "Enter live classroom ↗";
     }
   }
   if (adminDetails) {
@@ -227,4 +227,6 @@ if (adminStatus) adminStatus.textContent = "Lesson ended.";
 }
 } catch () {}
 }
+
+
 
