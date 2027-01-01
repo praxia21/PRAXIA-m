@@ -8,6 +8,8 @@ import {
   createUserWithEmailAndPassword,
   sendEmailVerification,
   sendPasswordResetEmail,
+  EmailAuthProvider,
+  linkWithCredential,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
@@ -171,7 +173,9 @@ try {
   }
 
   if (signOutBtn) {
-    signOutBtn.addEventListener("click", async () => {
+    EmailAuthProvider,
+  linkWithCredential,
+  signOutBtn.addEventListener("click", async () => {
       redirectOnAuth = false;
       try {
         localStorage.removeItem(GATE_KEY);
@@ -182,4 +186,35 @@ try {
   }
 } catch (err) {
   setStatus("Setup error: " + (err && err.message ? err.message : String(err)));
+
+  const linkForm = document.getElementById("linkPasswordForm");
+  const linkInput = document.getElementById("linkPasswordInput");
+  const linkStatus = document.getElementById("linkPasswordStatus");
+  if (linkForm && linkInput) {
+    linkForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = auth.currentUser;
+      const pw = linkInput.value;
+      if (!user || !user.email) {
+        if (linkStatus) linkStatus.textContent = "Sign in with Google first, then save your password.";
+        return;
+      }
+      try {
+        const cred = EmailAuthProvider.credential(user.email, pw);
+        await linkWithCredential(user, cred);
+        linkInput.value = "";
+        if (linkStatus) linkStatus.textContent = "Password linked! You can now sign in with either Google or Email + password.";
+      } catch (err) {
+        const code = err && err.code ? err.code : "";
+        if (code === "auth/provider-already-linked") {
+          if (linkStatus) linkStatus.textContent = "A password is already linked to this email.";
+        } else if (code === "auth/requires-recent-login") {
+          if (linkStatus) linkStatus.textContent = "Click Sign out, sign back in with Google, and save the password right away.";
+        } else {
+          if (linkStatus) linkStatus.textContent = "Could not link password (" + code + "): " + (err && err.message ? err.message : String(err));
+        }
+      }
+    });
+  }
 }
+

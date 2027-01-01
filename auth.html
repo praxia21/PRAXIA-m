@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign In | PRAXI by PRAXIA</title>
-  <link rel="stylesheet" href="./styles.css?v=50">
+  <link rel="stylesheet" href="./styles.css?v=80">
   <link rel="icon" type="image/svg+xml" href="./logo.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
 </head>
@@ -65,20 +65,28 @@
       <p class="eyebrow" id="accountRoleBadge">STUDENT ACCOUNT</p>
       <h2 id="accountEmailText" style="margin:0"></h2>
       <p id="accountVerifyNote" class="note"></p>
-      <div class="live-controls">
-        <a class="btn" href="./index.html">Enter PRAXI site</a>
+      <form id="linkPasswordForm" class="form" style="margin-top:12px">
+        <label>
+          Attach a password to this account (for Email sign-in)
+          <input id="linkPasswordInput" type="password" minlength="6" autocomplete="new-password" placeholder="Choose a password (6+ characters)" required>
+        </label>
+        <button id="linkPasswordBtn" class="btn small" type="submit">Save password for Email sign-in</button>
+        <p id="linkPasswordStatus" class="note" role="status" aria-live="polite"></p>
+      </form>
+      <div class="live-controls">        <a class="btn" href="./index.html">Enter PRAXI site</a>
         <a class="btn ghost" href="./programme.html">Go to Programme</a>
         <button id="signOutBtn" class="btn ghost" type="button">Sign out</button>
       </div>
     </div>
   </main>
 
-  <script src="./config.js?v=50"></script>
-  <script src="./app.js?v=50"></script>
-  <script type="module" src="./auth.js?v=50"></script>
-  <script type="module" src="./nav-auth.js?v=50"></script>
+  <script src="./config.js?v=80"></script>
+  <script src="./app.js?v=80"></script>
+  <script type="module" src="./auth.js?v=80"></script>
+  <script type="module" src="./nav-auth.js?v=80"></script>
 </body>
 </html>
+
 
 
 
