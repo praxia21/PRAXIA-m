@@ -3,10 +3,10 @@
   Never put passwords, private API keys or admin credentials here.
 */
 window.PRAXI_CONFIG = {
-  whatsappGroup: "https://whatsapp.com",
+  whatsappGroup: "https://chat.whatsapp.com/L5VvHhLlQg7BJpgCGLiM5b",
 
   // Official Cohort 1 waitlist Google Form.
-  waitlistFormUrl: "https://google.com",
+  waitlistFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfGzXdqtj0ZhtSMsWZp_GT1qNJsQ69sSA3OqTctVYKYXeOpkw/viewform",
 
   // Official PRAXIA email for payment verification, certificates and inquiries.
   paymentContactEmail: "praxia21@gmail.com",
@@ -69,3 +69,4 @@ window.PRAXI_CONFIG = {
     }
   ]
 };
+

@@ -1,4 +1,4 @@
-﻿import { initializeApp } from "https://www.https://gstatic.com/firebase-app.js";
+﻿import { initializeApp } from "https://gstatic.com/firebase-app.js";
 import {
   getAuth,
   onAuthStateChanged,
@@ -7,7 +7,7 @@ import {
   sendEmailVerification,
   sendPasswordResetEmail,
   signOut
-} from "https://www.https://gstatic.com/firebase-auth.js";
+} from "https://gstatic.com/firebase-auth.js";
 
 const ADMIN_EMAIL = "praxia21@gmail.com";
 const cfg = window.PRAXI_CONFIG || {};
@@ -107,3 +107,4 @@ if (!firebaseConfig || !firebaseConfig.apiKey) {
 
   signOutBtn.addEventListener("click", () => signOut(auth));
 }
+
