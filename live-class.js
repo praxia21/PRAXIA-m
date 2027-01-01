@@ -87,7 +87,7 @@
     }
     if (help) {
       help.textContent = live
-        ? "Lesson is unlocked. Click 'Enter live classroom ↗' to open the room in a new tab, or click 'Load video player here'."
+        ? "Lesson is unlocked. Click 'Enter live classroom ↗' to join the session."
         : "Students cannot start this class. Only the PRAXIA admin can initiate the lesson below.";
     }
 
@@ -227,4 +227,5 @@
 
   updateUI();
 })();
+
 
