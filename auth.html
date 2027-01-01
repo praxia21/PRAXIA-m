@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In | PRAXI by PRAXIA</title>
-  <link rel="stylesheet" href="./styles.css">
+  <title>Sign In &amp; Sign Up | PRAXI by PRAXIA</title>
+  <link rel="stylesheet" href="./styles.css?v=15">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -30,20 +30,20 @@
   <main id="main" class="wrap section">
     <div class="heading">
       <p class="eyebrow">PRAXI ACCOUNT</p>
-      <h1>Sign in or create an account</h1>
-      <p>Verified accounts replace browser passcodes for student access and admin controls.</p>
+      <h1>Sign in or Sign up</h1>
+      <p>Create a student account, or sign in with the verified admin account (<strong>praxia21@gmail.com</strong>).</p>
     </div>
 
     <div id="signedOutView" class="card form" style="max-width:480px">
       <div class="live-controls">
         <button id="modeSignIn" class="btn small" type="button">Sign in</button>
-        <button id="modeSignUp" class="btn small ghost" type="button">Sign up</button>
+        <button id="modeSignUp" class="btn small ghost" type="button">Sign up (Create account)</button>
       </div>
 
       <form id="authForm" class="form">
         <label>
           Email address
-          <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <input id="authEmail" type="email" autocomplete="email" placeholder="praxia21@gmail.com" required>
         </label>
         <label>
           Password
@@ -66,8 +66,8 @@
     </div>
   </main>
 
-  <script src="./config.js"></script>
-  <script src="./app.js"></script>
-  <script type="module" src="./auth.js"></script>
+  <script src="./config.js?v=15"></script>
+  <script src="./app.js?v=15"></script>
+  <script type="module" src="./auth.js?v=15"></script>
 </body>
 </html>
