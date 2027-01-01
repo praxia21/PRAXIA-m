@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Programme | PRAXI by PRAXIA</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <link rel="apple-touch-icon" href="./icon-192.png">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -88,45 +90,37 @@
     </section>
     <section id="live" class="wrap section">
       <div class="heading">
-        <p class="eyebrow">LEARN TOGETHER</p>
+        <p class="eyebrow">LIVE VIDEO CLASS</p>
         <h2>Live video class and debugging</h2>
-        <p id="liveTopic">Weekly online sessions for Q&amp;A, code reviews and live troubleshooting.</p>
+        <p id="liveTopic">Weekly Live Debugging &amp; Q&amp;A</p>
       </div>
-
       <div class="card classbox">
         <div>
-          <p class="note"><span id="liveDot" class="live" aria-hidden="true"></span><strong id="liveBadge">Waiting for admin to initiate lesson</strong></p>
+          <p class="note"><span id="liveDot" class="live" aria-hidden="true"></span><strong id="liveBadge">Live classroom ready</strong></p>
           <h3>Cohort 1 Live Session</h3>
-          <p id="liveHelp">Students cannot start this class. Only the PRAXIA admin can initiate the lesson below.</p>
+          <p id="liveHelp">Sign in as verified admin (praxia21@gmail.com) to initiate class, or join once started.</p>
         </div>
         <div class="live-controls">
-          <a id="meetingLink" class="btn ghost disabled-link" href="#live" target="_blank" rel="noopener noreferrer" aria-disabled="true">
-            Waiting for admin
-          </a>
+          <a id="meetingLink" class="btn" href="./auth.html?next=./programme.html" target="_blank" rel="noopener noreferrer">Enter live classroom ↗</a>
         </div>
       </div>
-
       <div class="card" style="margin-top:16px">
-        <details id="adminPanelDetails">
+        <details id="adminPanelDetails" hidden>
           <summary style="cursor:pointer;font-weight:700">Admin: Initiate lesson</summary>
           <form id="adminLessonForm" class="form" style="margin-top:12px">
             <label>
               Lesson topic (optional)
               <input id="adminTopicInput" type="text" placeholder="e.g. Week 1 Live HTML & CSS Debugging">
             </label>
-                        <label>
-              Custom meeting link (optional — leave blank for built-in free video room)
-              <input id="adminUrlInput" type="url" placeholder="https://google.com...">
-            </label>
-            <label>              
+            <label>
+              Custom meeting link (optional)
+              <input id="adminUrlInput" type="url" placeholder="Leave blank for reserved free room">
             </label>
             <div class="live-controls">
               <button id="adminStartBtn" class="btn" type="submit">Initiate &amp; launch lesson ↗</button>
               <button id="adminStopBtn" class="btn ghost" type="button" hidden>End lesson</button>
             </div>
-            <p id="adminStatus" class="note" role="status" aria-live="polite">
-              Initiating unlocks the class immediately on this device and opens the video room. To unlock for every student remotely, set active: true in config.js?v=32 and push.
-            </p>
+            <p id="adminStatus" class="note" role="status" aria-live="polite"></p>
           </form>
         </details>
       </div>
@@ -259,13 +253,15 @@
     </div>
   </footer>
 
-  <script src="./config.js?v=32"></script>
-  <script src="./app.js?v=32"></script>
+  <script src="./config.js?v=35"></script>
+  <script src="./app.js?v=35"></script>
    <script src="./assistant.js"></script>
   </script>
-  <script type="module" src="./nav-auth.js?v=32"></script>
+  <script type="module" src="./nav-auth.js?v=35"></script>
 </body>
 </html>
+
+
 
 
 
