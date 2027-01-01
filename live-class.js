@@ -146,12 +146,12 @@ try {
       if (adminStatus) adminStatus.textContent = "Starting lesson and opening classroom...";
 
       try {
-        await setDoc(liveRef, {
+        await Promise.race([setDoc(liveRef, {
           active: true,
           topic: nextTopic,
           meetingUrl: targetUrl,
           updatedAt: new Date().toISOString()
-        });
+        }), new Promise((r) => setTimeout(r, 1500))]);
       } catch (err) {
         if (adminStatus) {
           adminStatus.textContent = "Firestore write error (" + (err && err.code ? err.code : "err") + "): " + (err && err.message ? err.message : String(err));
@@ -186,3 +186,4 @@ try {
 }
 
 render();
+
