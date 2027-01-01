@@ -7,10 +7,9 @@ const cfg = window.PRAXI_CONFIG || {};
 const liveCfg = cfg.liveClass || {};
 const byId = (id) => document.getElementById(id);
 
-const roomSlug = String(liveCfg.roomName || "PRAXI-Cohort1-2027-7K9M2Q")
+const baseRoomName = String(liveCfg.roomName || "PRAXI-Cohort1-2027-7K9M2Q")
   .trim()
   .replace(/[^a-zA-Z0-9_-]/g, "-");
-const defaultRoomUrl = "https://meet.ffmuc.net/" + encodeURIComponent(roomSlug);
 
 function validUrl(u) {
   try {
@@ -19,6 +18,23 @@ function validUrl(u) {
   } catch (_) {
     return false;
   }
+}
+
+function generateSessionRoomUrl() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(8);
+  if (window.crypto && window.crypto.getRandomValues) {
+    window.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  let token = "";
+  for (let i = 0; i < bytes.length; i += 1) {
+    token += alphabet[bytes[i] % alphabet.length];
+  }
+  return "https://meet.ffmuc.net/" + encodeURIComponent(baseRoomName + "-" + token);
 }
 
 function renderTutorials() {
@@ -97,39 +113,52 @@ const stopBtn = byId("adminStopBtn");
 const adminStatus = byId("adminStatus");
 
 let state = {
-  active: liveCfg.active === true,
+  active: false,
+  roomLabel: baseRoomName,
   topic: liveCfg.topic || "Weekly Live Debugging & Q&A",
-  meetingUrl: validUrl(cfg.meetingUrl) ? cfg.meetingUrl : defaultRoomUrl
+  meetingUrl: ""
 };
 let isAdmin = false;
 let signedEmail = "";
 
 function renderLive() {
-  const url = validUrl(state.meetingUrl) ? state.meetingUrl : defaultRoomUrl;
-  if (topicEl) topicEl.textContent = state.topic || "Weekly Live Debugging & Q&A";
+  const hasLiveLink = state.active === true && validUrl(state.meetingUrl);
+
+  if (topicEl) {
+    topicEl.textContent = (state.roomLabel || baseRoomName) + " — " + (state.topic || "Weekly Live Debugging & Q&A");
+  }
   if (badge) {
-    badge.textContent = state.active
+    badge.textContent = hasLiveLink
       ? "LIVE NOW — Lesson started by admin"
-      : "Live classroom ready";
+      : "Waiting for admin to start lesson";
   }
   if (help) {
-    if (state.active) {
-      help.textContent = "Lesson is live. Tap 'Enter live classroom ↗' to join.";
+    if (hasLiveLink) {
+      help.textContent = "Lesson is live. Tap 'Enter live classroom ↗' to join this session.";
     } else if (isAdmin) {
-      help.textContent = "Verified admin (" + signedEmail + "). Click 'Initiate & launch lesson ↗' below to start and open the room.";
+      help.textContent = "Verified admin (" + signedEmail + "). Clicking 'Initiate & launch lesson ↗' generates a brand-new link under " + baseRoomName + " and unlocks it for students.";
     } else if (signedEmail) {
-      help.textContent = "Signed in as " + signedEmail + ". Tap 'Enter live classroom ↗' to open the room.";
+      help.textContent = "Signed in as " + signedEmail + ". Only " + ADMIN_EMAIL + " can initiate the meeting; join unlocks automatically once started.";
     } else {
-      help.textContent = "Tap 'Enter live classroom ↗' to open the room. Only " + ADMIN_EMAIL + " sees admin controls.";
+      help.textContent = "Only the PRAXIA admin (" + ADMIN_EMAIL + ") can initiate the meeting. Each class uses a fresh link under the same class name.";
     }
   }
   if (joinLink) {
-    joinLink.classList.remove("disabled-link");
-    joinLink.removeAttribute("aria-disabled");
-    joinLink.href = url;
-    joinLink.target = "_blank";
-    joinLink.rel = "noopener noreferrer";
-    joinLink.textContent = "Enter live classroom ↗";
+    if (hasLiveLink) {
+      joinLink.href = state.meetingUrl;
+      joinLink.target = "_blank";
+      joinLink.rel = "noopener noreferrer";
+      joinLink.classList.remove("disabled-link");
+      joinLink.removeAttribute("aria-disabled");
+      joinLink.textContent = "Enter live classroom ↗";
+    } else {
+      joinLink.href = "#live";
+      joinLink.removeAttribute("target");
+      joinLink.removeAttribute("rel");
+      joinLink.classList.add("disabled-link");
+      joinLink.setAttribute("aria-disabled", "true");
+      joinLink.textContent = "Waiting for admin";
+    }
   }
   if (adminDetails) {
     adminDetails.hidden = !isAdmin;
@@ -138,6 +167,14 @@ function renderLive() {
   if (stopBtn) {
     stopBtn.hidden = !(isAdmin && state.active);
   }
+}
+
+if (joinLink) {
+  joinLink.addEventListener("click", (e) => {
+    if (!(state.active === true && validUrl(state.meetingUrl))) {
+      e.preventDefault();
+    }
+  });
 }
 
 renderTutorials();
@@ -155,15 +192,24 @@ if (cfg.firebase && cfg.firebase.apiKey) {
       (snap) => {
         if (snap.exists()) {
           const d = snap.data() || {};
+          const active = d.active === true && validUrl(d.meetingUrl);
           state = {
-            active: d.active === true,
+            active,
+            roomLabel: d.roomLabel || baseRoomName,
             topic: d.topic || liveCfg.topic || "Weekly Live Debugging & Q&A",
-            meetingUrl: validUrl(d.meetingUrl) ? d.meetingUrl : defaultRoomUrl
+            meetingUrl: active ? d.meetingUrl : ""
           };
-          renderLive();
+        } else {
+          state = {
+            active: false,
+            roomLabel: baseRoomName,
+            topic: liveCfg.topic || "Weekly Live Debugging & Q&A",
+            meetingUrl: ""
+          };
         }
+        renderLive();
       },
-      () => {}
+      () => renderLive()
     );
 
     onAuthStateChanged(auth, async (user) => {
@@ -183,46 +229,65 @@ if (cfg.firebase && cfg.firebase.apiKey) {
         e.preventDefault();
         if (!isAdmin) return;
         const custom = urlInput && urlInput.value.trim();
-        const targetUrl = custom && validUrl(custom) ? custom : defaultRoomUrl;
+        const freshUrl = custom && validUrl(custom) ? custom : generateSessionRoomUrl();
         const nextTopic =
           (topicInput && topicInput.value.trim()) ||
           liveCfg.topic ||
           "Weekly Live Debugging & Q&A";
 
-        state = { active: true, topic: nextTopic, meetingUrl: targetUrl };
+        state = {
+          active: true,
+          roomLabel: baseRoomName,
+          topic: nextTopic,
+          meetingUrl: freshUrl
+        };
         renderLive();
-        if (adminStatus) adminStatus.textContent = "Opening classroom...";
+        if (adminStatus) adminStatus.textContent = "New session link generated. Opening classroom...";
 
         try {
           await Promise.race([
             setDoc(liveRef, {
               active: true,
+              roomLabel: baseRoomName,
               topic: nextTopic,
-              meetingUrl: targetUrl,
+              meetingUrl: freshUrl,
               updatedAt: new Date().toISOString()
             }),
-            new Promise((resolve) => setTimeout(resolve, 1200))
+            new Promise((resolve) => setTimeout(resolve, 1500))
           ]);
         } catch (_) {}
 
-        window.location.href = targetUrl;
+        window.location.href = freshUrl;
       });
     }
 
     if (stopBtn) {
       stopBtn.addEventListener("click", async () => {
         if (!isAdmin) return;
-        state.active = false;
+        state = {
+          active: false,
+          roomLabel: baseRoomName,
+          topic: state.topic,
+          meetingUrl: ""
+        };
         renderLive();
         try {
           await Promise.race([
-            setDoc(liveRef, { active: false, updatedAt: new Date().toISOString() }, { merge: true }),
-            new Promise((resolve) => setTimeout(resolve, 1200))
+            setDoc(
+              liveRef,
+              {
+                active: false,
+                roomLabel: baseRoomName,
+                meetingUrl: "",
+                updatedAt: new Date().toISOString()
+              },
+              { merge: true }
+            ),
+            new Promise((resolve) => setTimeout(resolve, 1500))
           ]);
-          if (adminStatus) adminStatus.textContent = "Lesson ended.";
+          if (adminStatus) adminStatus.textContent = "Lesson ended and link cleared. Next class will get a new link.";
         } catch (_) {}
       });
     }
   } catch (_) {}
 }
-
