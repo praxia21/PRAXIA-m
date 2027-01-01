@@ -1,4 +1,4 @@
-/*
+﻿/*
   PRAXI public-site settings.
   Never put passwords, private API keys or admin credentials here.
 */
@@ -25,9 +25,10 @@ window.PRAXI_CONFIG = {
 
   // Built-in free video conferencing (Jitsi Meet)
   liveClass: {
-    active: true,
+    active: false,
     roomName: "PRAXI-Cohort1-Live-Class",
-    topic: "Weekly Live Debugging & Q&A"
+    topic: "Weekly Live Debugging & Q&A",
+    adminPassHash: "3c11551b0f80a704416bdb3c88b9bf2f027d9033dfd98c6428cc1d4e1dc6cd4f"
   },
 
   // Read-only, low-data text tutorials. Copy one block to add a new lesson.
@@ -58,3 +59,4 @@ window.PRAXI_CONFIG = {
     }
   ]
 };
+

@@ -55,61 +55,135 @@
   }
 
   // Live class link on programme.html
-   // Live-class video conferencing (free Jitsi Meet room or custom link)
+   // Live-class video conferencing with admin-only Start Lesson gate
   const liveCfg = cfg.liveClass || {};
   const roomSlug = String(liveCfg.roomName || "PRAXI-Cohort1-Live-Class")
     .trim()
     .replace(/[^a-zA-Z0-9_-]/g, "-");
-  const jitsiUrl = `https://meet.jit.si/${encodeURIComponent(roomSlug)}`;
-  const activeMeetingUrl = isHttpUrl(cfg.meetingUrl)
-    ? cfg.meetingUrl
-    : liveCfg.active !== false
-      ? jitsiUrl
-      : "";
+  const jitsiUrl = "https://meet.jit.si/" + encodeURIComponent(roomSlug);
+  const activeMeetingUrl = isHttpUrl(cfg.meetingUrl) ? cfg.meetingUrl : jitsiUrl;
+  const sessionKey = "praxi_admin_lesson_live_" + roomSlug;
 
   const liveTopic = $("liveTopic");
+  const liveBadge = $("liveBadge");
+  const liveHelp = $("liveHelp");
+  const meetingLink = $("meetingLink");
+  const toggleRoomBtn = $("toggleRoomBtn");
+  const videoRoomWrap = $("videoRoomWrap");
+  const adminForm = $("adminLessonForm");
+  const adminInput = $("adminPassInput");
+  const adminStartBtn = $("adminStartBtn");
+  const adminStopBtn = $("adminStopBtn");
+  const adminStatus = $("adminStatus");
+
   if (liveTopic && liveCfg.topic) {
     liveTopic.textContent = String(liveCfg.topic);
   }
 
-  const meetingLink = $("meetingLink");
-  const toggleRoomBtn = $("toggleRoomBtn");
-  const videoRoomWrap = $("videoRoomWrap");
+  function isLessonLive() {
+    return liveCfg.active === true || localStorage.getItem(sessionKey) === "1";
+  }
 
-  if (meetingLink && activeMeetingUrl) {
-    meetingLink.href = activeMeetingUrl;
-    meetingLink.textContent = "Open in new tab ↗";
-    meetingLink.classList.remove("disabled-link");
-    meetingLink.removeAttribute("aria-disabled");
-  } else if (meetingLink) {
-    meetingLink.addEventListener("click", (event) => event.preventDefault());
-    meetingLink.setAttribute("aria-disabled", "true");
+  function renderLiveState() {
+    const live = isLessonLive();
+    if (liveBadge) {
+      liveBadge.textContent = live ? "Lesson is LIVE" : "Waiting for admin to start lesson";
+    }
+    if (liveHelp) {
+      liveHelp.textContent = live
+        ? "Use Open video class in new tab for full camera/mic/screen share, or load the player below."
+        : "Only the PRAXIA admin can start the lesson. Once started, join buttons unlock here.";
+    }
+    if (meetingLink) {
+      if (live) {
+        meetingLink.href = activeMeetingUrl;
+        meetingLink.textContent = "Open video class in new tab ↗";
+        meetingLink.classList.remove("disabled-link");
+        meetingLink.removeAttribute("aria-disabled");
+      } else {
+        meetingLink.href = "#live";
+        meetingLink.textContent = "Lesson not started";
+        meetingLink.classList.add("disabled-link");
+        meetingLink.setAttribute("aria-disabled", "true");
+      }
+    }
+    if (toggleRoomBtn) {
+      toggleRoomBtn.hidden = !live;
+    }
+    if (!live && videoRoomWrap) {
+      videoRoomWrap.replaceChildren();
+      videoRoomWrap.hidden = true;
+      if (toggleRoomBtn) toggleRoomBtn.textContent = "Load video player";
+    }
+    if (adminStopBtn) {
+      adminStopBtn.hidden = localStorage.getItem(sessionKey) !== "1";
+    }
+  }
+
+  if (meetingLink) {
+    meetingLink.addEventListener("click", (event) => {
+      if (!isLessonLive()) event.preventDefault();
+    });
   }
 
   if (toggleRoomBtn && videoRoomWrap) {
-    if (!activeMeetingUrl || !activeMeetingUrl.startsWith("https://meet.jit.si/")) {
-      toggleRoomBtn.hidden = true;
-    } else {
-      toggleRoomBtn.addEventListener("click", () => {
-        const isOpen = !videoRoomWrap.hidden;
-        if (isOpen) {
-          videoRoomWrap.replaceChildren();
-          videoRoomWrap.hidden = true;
-          toggleRoomBtn.textContent = "Start / Join video room";
-        } else {
-          const frame = document.createElement("iframe");
-          frame.src = `${activeMeetingUrl}#config.prejoinPageEnabled=true&config.startWithAudioMuted=true`;
-          frame.title = "PRAXI Live Video Class";
-          frame.allow = "camera; microphone; fullscreen; display-capture; autoplay";
-          frame.allowFullscreen = true;
-          frame.loading = "lazy";
-          videoRoomWrap.replaceChildren(frame);
-          videoRoomWrap.hidden = false;
-          toggleRoomBtn.textContent = "Leave video room";
-        }
-      });
-    }
+    toggleRoomBtn.addEventListener("click", () => {
+      if (!isLessonLive()) return;
+      const isOpen = !videoRoomWrap.hidden;
+      if (isOpen) {
+        videoRoomWrap.replaceChildren();
+        videoRoomWrap.hidden = true;
+        toggleRoomBtn.textContent = "Load video player";
+      } else {
+        const frame = document.createElement("iframe");
+        const sep = activeMeetingUrl.includes("?") ? "&" : "#";
+        frame.src = activeMeetingUrl + sep + "config.prejoinPageEnabled=true&config.startWithAudioMuted=true";
+        frame.title = "PRAXI Live Video Class";
+        frame.allow = "camera; microphone; fullscreen; display-capture; autoplay; clipboard-write";
+        frame.allowFullscreen = true;
+        videoRoomWrap.replaceChildren(frame);
+        videoRoomWrap.hidden = false;
+        toggleRoomBtn.textContent = "Close video player";
+      }
+    });
   }
+
+  async function sha256Hex(text) {
+    const data = new TextEncoder().encode(text);
+    const digest = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  if (adminForm && adminInput) {
+    adminForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const entered = adminInput.value.trim();
+      const expectedHash = String(liveCfg.adminPassHash || "").trim().toLowerCase();
+      if (!expectedHash) {
+        if (adminStatus) adminStatus.textContent = "adminPassHash is missing in config.js.";
+        return;
+      }
+      const enteredHash = await sha256Hex(entered);
+      if (enteredHash !== expectedHash) {
+        if (adminStatus) adminStatus.textContent = "Incorrect admin passcode. Only the admin can start the lesson.";
+        return;
+      }
+      localStorage.setItem(sessionKey, "1");
+      adminInput.value = "";
+      if (adminStatus) adminStatus.textContent = "Lesson started. Click 'Open video class in new tab' if your browser blocks iframe camera/mic.";
+      renderLiveState();
+    });
+  }
+
+  if (adminStopBtn) {
+    adminStopBtn.addEventListener("click", () => {
+      localStorage.removeItem(sessionKey);
+      if (adminStatus) adminStatus.textContent = "Lesson ended on this browser.";
+      renderLiveState();
+    });
+  }
+
+  renderLiveState();
 
   // Low-data text-based tutorials
   const tutorialList = $("tutorialList");
@@ -245,5 +319,6 @@
   }
 
 })();
+
 
 
