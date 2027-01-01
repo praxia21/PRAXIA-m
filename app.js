@@ -55,18 +55,123 @@
   }
 
   // Live class link on programme.html
-  const meetingLink = document.getElementById("meetingLink");
-  if (meetingLink) {
-    if (cfg.meetingUrl) {
-      meetingLink.href = cfg.meetingUrl;
-      meetingLink.textContent = "Join live class ↗";
-      meetingLink.classList.remove("disabled-link");
-      meetingLink.removeAttribute("aria-disabled");
+   // Live-class video conferencing (free Jitsi Meet room or custom link)
+  const liveCfg = cfg.liveClass || {};
+  const roomSlug = String(liveCfg.roomName || "PRAXI-Cohort1-Live-Class")
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, "-");
+  const jitsiUrl = `https://jit.si{encodeURIComponent(roomSlug)}`;
+  const activeMeetingUrl = isHttpUrl(cfg.meetingUrl)
+    ? cfg.meetingUrl
+    : liveCfg.active !== false
+      ? jitsiUrl
+      : "";
+
+  const liveTopic = $("liveTopic");
+  if (liveTopic && liveCfg.topic) {
+    liveTopic.textContent = String(liveCfg.topic);
+  }
+
+  const meetingLink = $("meetingLink");
+  const toggleRoomBtn = $("toggleRoomBtn");
+  const videoRoomWrap = $("videoRoomWrap");
+
+  if (meetingLink && activeMeetingUrl) {
+    meetingLink.href = activeMeetingUrl;
+    meetingLink.textContent = "Open in new tab ↗";
+    meetingLink.classList.remove("disabled-link");
+    meetingLink.removeAttribute("aria-disabled");
+  } else if (meetingLink) {
+    meetingLink.addEventListener("click", (event) => event.preventDefault());
+    meetingLink.setAttribute("aria-disabled", "true");
+  }
+
+  if (toggleRoomBtn && videoRoomWrap) {
+    if (!activeMeetingUrl || !activeMeetingUrl.startsWith("https://jit.si")) {
+      toggleRoomBtn.hidden = true;
     } else {
-      meetingLink.setAttribute("aria-disabled", "true");
-      meetingLink.addEventListener("click", (e) => e.preventDefault());
+      toggleRoomBtn.addEventListener("click", () => {
+        const isOpen = !videoRoomWrap.hidden;
+        if (isOpen) {
+          videoRoomWrap.replaceChildren();
+          videoRoomWrap.hidden = true;
+          toggleRoomBtn.textContent = "Start / Join video room";
+        } else {
+          const frame = document.createElement("iframe");
+          frame.src = `${activeMeetingUrl}#config.prejoinPageEnabled=true&config.startWithAudioMuted=true`;
+          frame.title = "PRAXI Live Video Class";
+          frame.allow = "camera; microphone; fullscreen; display-capture; autoplay";
+          frame.allowFullscreen = true;
+          frame.loading = "lazy";
+          videoRoomWrap.replaceChildren(frame);
+          videoRoomWrap.hidden = false;
+          toggleRoomBtn.textContent = "Leave video room";
+        }
+      });
     }
   }
+
+  // Low-data text-based tutorials
+  const tutorialList = $("tutorialList");
+  if (tutorialList) {
+    tutorialList.replaceChildren();
+    const lessons = Array.isArray(cfg.tutorials) ? cfg.tutorials : [];
+    if (!lessons.length) {
+      const empty = document.createElement("p");
+      empty.className = "note";
+      empty.textContent = "New text tutorials will appear here as each task day opens.";
+      tutorialList.append(empty);
+    } else {
+      lessons.forEach((lesson, index) => {
+        if (!lesson || !lesson.title) return;
+        const item = document.createElement("details");
+        item.className = "tutorial-item";
+        if (index === 0) item.open = true;
+
+        const summary = document.createElement("summary");
+        const meta = [lesson.week, lesson.readTime].filter(Boolean).join(" • ");
+        const metaSpan = document.createElement("span");
+        metaSpan.className = "tutorial-meta";
+        metaSpan.textContent = meta;
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "tutorial-title";
+        titleSpan.textContent = String(lesson.title);
+        summary.append(metaSpan, titleSpan);
+
+        const body = document.createElement("div");
+        body.className = "tutorial-body";
+
+        if (lesson.summary) {
+          const desc = document.createElement("p");
+          desc.textContent = String(lesson.summary);
+          body.append(desc);
+        }
+
+        if (Array.isArray(lesson.steps) && lesson.steps.length) {
+          const list = document.createElement("ol");
+          lesson.steps.forEach((stepText) => {
+            const li = document.createElement("li");
+            li.textContent = String(stepText);
+            list.append(li);
+          });
+          body.append(list);
+        }
+
+        if (lesson.code) {
+          const pre = document.createElement("pre");
+          const codeEl = document.createElement("code");
+          codeEl.textContent = String(lesson.code);
+          pre.append(codeEl);
+          body.append(pre);
+        }
+
+        item.append(summary, body);
+        tutorialList.append(item);
+      });
+    }
+  }
+
 
   // Social links on index.html
   const socialWrap = document.getElementById("socialLinks");

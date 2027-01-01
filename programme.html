@@ -84,24 +84,37 @@
         </article>
       </div>
     </section>
-
     <section id="live" class="wrap section">
       <div class="heading">
         <p class="eyebrow">LEARN TOGETHER</p>
-        <h2>Live classes and mentoring</h2>
-        <p>Class schedules and meeting links will be shared with registered students.</p>
+        <h2>Live video class and debugging</h2>
+        <p id="liveTopic">Weekly online sessions for Q&amp;A, code reviews and live troubleshooting.</p>
       </div>
       <div class="card classbox">
         <div>
-          <p class="note"><span class="live" aria-hidden="true"></span><strong>Online live sessions</strong></p>
-          <h3>Google Meet or Zoom</h3>
-          <p>Use the current class link provided by the cohort administrator.</p>
+          <p class="note"><span class="live" aria-hidden="true"></span><strong>Free built-in video room</strong></p>
+          <h3>Join right in your browser</h3>
+          <p>No paid account needed. Click Start / Join to load the live video room only when you are ready (saves mobile data).</p>
         </div>
-        <a id="meetingLink" class="btn ghost disabled-link" href="#live" target="_blank" rel="noopener noreferrer">
-          Class link coming soon
-        </a>
+        <div class="live-controls">
+          <button id="toggleRoomBtn" class="btn" type="button">Start / Join video room</button>
+          <a id="meetingLink" class="btn ghost disabled-link" href="#live" target="_blank" rel="noopener noreferrer">
+            Open in new tab ↗
+          </a>
+        </div>
       </div>
+      <div id="videoRoomWrap" class="video-room-wrap" hidden></div>
     </section>
+
+    <section id="tutorials" class="wrap section">
+      <div class="heading">
+        <p class="eyebrow">LOW-DATA STUDY GUIDES</p>
+        <h2>Text-based tutorials</h2>
+        <p>Clean, read-only task guides designed to load fast on mobile data.</p>
+      </div>
+      <div id="tutorialList" class="tutorial-list"></div>
+    </section>
+
         <section id="announcements" class="wrap section">
       <div class="heading">
         <p class="eyebrow">LATEST NOTICES • WAT</p>

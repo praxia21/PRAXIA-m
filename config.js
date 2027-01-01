@@ -23,4 +23,38 @@ window.PRAXI_CONFIG = {
   ],
   certIssuerUrl: "https://script.google.com/macros/s/AKfycbxn8Nv7YYkxFimcAAfcTbYxg38GYvPT_CEfSepuY_xnzACO334Q085APfD470V5A2HV2A/exec",
 
+  // Built-in free video conferencing (Jitsi Meet)
+  liveClass: {
+    active: true,
+    roomName: "PRAXI-Cohort1-Live-Class",
+    topic: "Weekly Live Debugging & Q&A"
+  },
+
+  // Read-only, low-data text tutorials. Copy one block to add a new lesson.
+  tutorials: [
+    {
+      week: "Week 1 • Day 1",
+      title: "Setting up your coding workspace",
+      readTime: "4 min read",
+      summary: "Install VS Code on laptop or set up a mobile code editor so you can follow every task day.",
+      steps: [
+        "Create one folder named PRAXI-Projects for all cohort tasks.",
+        "Inside that folder, create index.html, styles.css, and app.js.",
+        "Write a simple heading in index.html and open it in your browser to test."
+      ],
+      code: "<h1>Hello from PRAXI Cohort 1</h1>"
+    },
+    {
+      week: "Week 1 • Day 2",
+      title: "Using AI coding tools without getting stuck",
+      readTime: "5 min read",
+      summary: "How to ask clear questions, read error messages, and test generated code step by step.",
+      steps: [
+        "State what you are building, which file you are editing, and the exact error message.",
+        "Ask for one small change at a time instead of rewriting your whole project.",
+        "Refresh your browser and test on mobile width after every change."
+      ],
+      code: ""
+    }
+  ]
 };
