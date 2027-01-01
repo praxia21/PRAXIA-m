@@ -60,7 +60,7 @@
   const roomSlug = String(liveCfg.roomName || "PRAXI-Cohort1-Live-Class")
     .trim()
     .replace(/[^a-zA-Z0-9_-]/g, "-");
-  const jitsiUrl = `https://jit.si{encodeURIComponent(roomSlug)}`;
+  const jitsiUrl = `https://meet.jit.si/${encodeURIComponent(roomSlug)}`;
   const activeMeetingUrl = isHttpUrl(cfg.meetingUrl)
     ? cfg.meetingUrl
     : liveCfg.active !== false
@@ -87,7 +87,7 @@
   }
 
   if (toggleRoomBtn && videoRoomWrap) {
-    if (!activeMeetingUrl || !activeMeetingUrl.startsWith("https://jit.si")) {
+    if (!activeMeetingUrl || !activeMeetingUrl.startsWith("https://meet.jit.si/")) {
       toggleRoomBtn.hidden = true;
     } else {
       toggleRoomBtn.addEventListener("click", () => {
@@ -245,4 +245,5 @@
   }
 
 })();
+
 
