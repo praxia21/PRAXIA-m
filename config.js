@@ -3,35 +3,43 @@
   Never put passwords, private API keys or admin credentials here.
 */
 window.PRAXI_CONFIG = {
-  whatsappGroup: "https://chat.whatsapp.com/L5VvHhLlQg7BJpgCGLiM5b",
+  whatsappGroup: "https://whatsapp.com",
 
   // Official Cohort 1 waitlist Google Form.
-  waitlistFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfGzXdqtj0ZhtSMsWZp_GT1qNJsQ69sSA3OqTctVYKYXeOpkw/viewform",
+  waitlistFormUrl: "https://google.com",
 
   // Official PRAXIA email for payment verification, certificates and inquiries.
   paymentContactEmail: "praxia21@gmail.com",
 
-  // Add your Google Meet or Zoom meeting link when ready.
+  // Optional permanent Google Meet / Zoom link (leave empty to use the built-in free room)
   meetingUrl: "",
 
-  // Add your official social media links.
+  // Public Firebase web app config (permissions are enforced on Google's servers by Firestore rules)
+  firebase: {
+    apiKey: "AIzaSyAVLGpyJIBwjJmDkJ5lwddQ0OqYVoEdx1c",
+    authDomain: "praxi-cohort.firebaseapp.com",
+    projectId: "praxi-cohort",
+    storageBucket: "praxi-cohort.firebasestorage.app",
+    messagingSenderId: "669733840961",
+    appId: "1:669733840961:web:9b876eeff22600abb1bec0",
+    measurementId: "G-17CSMQR4L1"
+  },
+
+  // Official social media links
   socials: [
     // { label: "Instagram", url: "https://instagram.com" },
     // { label: "TikTok", url: "https://tiktok.com" },
     // { label: "Facebook", url: "https://facebook.com" },
     // { label: "X", url: "https://x.com" }
   ],
-  certIssuerUrl: "https://script.google.com/macros/s/AKfycbxn8Nv7YYkxFimcAAfcTbYxg38GYvPT_CEfSepuY_xnzACO334Q085APfD470V5A2HV2A/exec",
 
-  // Built-in free video conferencing (Jitsi Meet)
+  certIssuerUrl: "https://google.com",
+
   liveClass: {
-    active: false,
     roomName: "PRAXI-Cohort1-2027-7K9M2Q",
-    topic: "Weekly Live Debugging & Q&A",
-    adminPassHash: "d2df6ecbeded04699d8753963997e03c05ec3f0c2c5ba1553340857a715cc1a3"
+    topic: "Weekly Live Debugging & Q&A"
   },
 
-  // Read-only, low-data text tutorials. Copy one block to add a new lesson.
   tutorials: [
     {
       week: "Week 1 • Day 1",
@@ -43,6 +51,7 @@ window.PRAXI_CONFIG = {
         "Inside that folder, create index.html, styles.css, and app.js.",
         "Write a simple heading in index.html and open it in your browser to test."
       ],
+      videoUrl: "",
       code: "<h1>Hello from PRAXI Cohort 1</h1>"
     },
     {
@@ -55,11 +64,8 @@ window.PRAXI_CONFIG = {
         "Ask for one small change at a time instead of rewriting your whole project.",
         "Refresh your browser and test on mobile width after every change."
       ],
+      videoUrl: "",
       code: ""
     }
   ]
 };
-
-
-
-

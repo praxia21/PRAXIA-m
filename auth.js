@@ -1,4 +1,4 @@
-﻿import { initializeApp } from "https://gstatic.com";
+﻿import { initializeApp } from "https://www.https://gstatic.com/firebase-app.js";
 import {
   getAuth,
   onAuthStateChanged,
@@ -7,7 +7,7 @@ import {
   sendEmailVerification,
   sendPasswordResetEmail,
   signOut
-} from "https://gstatic.com";
+} from "https://www.https://gstatic.com/firebase-auth.js";
 
 const ADMIN_EMAIL = "praxia21@gmail.com";
 const cfg = window.PRAXI_CONFIG || {};
@@ -44,8 +44,8 @@ function setMode(next) {
 modeSignIn.addEventListener("click", () => setMode("signin"));
 modeSignUp.addEventListener("click", () => setMode("signup"));
 
-if (!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("REPLACE_")) {
-  statusEl.textContent = "Add your Firebase web config under window.PRAXI_CONFIG.firebase in config.js to activate real sign-in.";
+if (!firebaseConfig || !firebaseConfig.apiKey) {
+  statusEl.textContent = "Firebase config is missing in config.js.";
 } else {
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
@@ -61,7 +61,7 @@ if (!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWit
       emailText.textContent = user.email || "";
       verifyNote.textContent = user.emailVerified
         ? "Email verified."
-        : "Check your inbox and click the verification link before admin permissions unlock.";
+        : "Check your inbox and click the verification link, then sign out and sign back in.";
     } else {
       signedOutView.hidden = false;
       signedInView.hidden = true;
@@ -78,7 +78,7 @@ if (!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWit
       if (mode === "signup") {
         const cred = await createUserWithEmailAndPassword(auth, email, password);
         await sendEmailVerification(cred.user);
-        statusEl.textContent = "Account created. Verification email sent — confirm your email inbox.";
+        statusEl.textContent = "Account created. Open your email inbox and click the verification link.";
       } else {
         await signInWithEmailAndPassword(auth, email, password);
         statusEl.textContent = "Signed in.";
