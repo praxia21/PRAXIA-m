@@ -108,3 +108,4 @@ if (!firebaseConfig || !firebaseConfig.apiKey) {
   signOutBtn.addEventListener("click", () => signOut(auth));
 }
 
+
