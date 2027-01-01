@@ -8,6 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="./logo.svg">
   <link rel="manifest" href="/PRAXIA-m/manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
+  <script>if(localStorage.getItem("praxi_signed_in")!=="1"){location.replace("./auth.html?next=./verify.html");}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -147,9 +148,10 @@
       }
     })();
   </script>
-  <script type="module" src="./nav-auth.js?v=32"></script>
+  <script type="module" src="./nav-auth.js?v=42"></script>
 </body>
 </html>
+
 
 
 

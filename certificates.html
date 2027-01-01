@@ -4,11 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Certificates | PRAXI by PRAXIA</title>
-  <link rel="stylesheet" href="./styles.css">
   <link rel="icon" type="image/svg+xml" href="./logo.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./styles.css?v=42">
+  <script>if(localStorage.getItem("praxi_signed_in")!=="1"){location.replace("./auth.html?next=./certificates.html");}</script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="top">
     <nav class="wrap nav" aria-label="Main navigation">
       <a class="brand" href="./index.html">
@@ -29,65 +32,57 @@
 
   <main id="main" class="wrap section">
     <div class="heading">
-      <p class="eyebrow">ADMIN ONLY</p>
-      <h1>Official Certificate Generator</h1>
-      <p>Enter your admin passcode to create and send a graduate's 8-week certificate.</p>
+      <p class="eyebrow">ADMIN ONLY • OFFICIAL REGISTRY</p>
+      <h1>PRAXI Certificates</h1>
+      <p>Managed through your verified Google account (<strong>praxia21@gmail.com</strong>).</p>
     </div>
 
-    <form id="certUnlockForm" class="card form" style="max-width:480px">
+    <div id="certAdminOnlyNotice" class="card form" style="max-width:520px">
+      <h3>Administrator sign-in required</h3>
+      <p class="note">Sign in with verified <strong>praxia21@gmail.com</strong> to access the certificate registry.</p>
+      <a class="btn" href="./auth.html?next=./certificates.html">Sign in with Google or Email ↗</a>
+    </div>
+
+    <form id="verifyForm" class="card form" style="max-width:520px" hidden>
       <label>
-        Admin passcode
-        <input id="certPassInput" type="password" placeholder="Enter passcode" required>
+        Certificate ID
+        <input id="verifyIdInput" type="text" placeholder="e.g. PRAXI-C1-2027-A1B2C3" required>
       </label>
-      <button class="btn" type="submit">Unlock</button>
-      <p id="certLockStatus" class="note" role="status"></p>
+      <button class="btn" type="submit">Check certificate record</button>
+      <p id="verifyResult" class="note" role="status" aria-live="polite"></p>
     </form>
-
-    <div id="certAdminPanel" class="form" hidden>
-      <form id="certIssueForm" class="card form">
-        <div class="fields">
-          <label>
-            Student full name
-            <input id="certStudentName" type="text" required>
-          </label>
-          <label>
-            Student email
-            <input id="certStudentEmail" type="email" required>
-          </label>
-          <label>
-            Track
-            <select id="certTrack">
-              <option>Frontend Web Development</option>
-              <option>Backend Development</option>
-              <option>Full-Stack Development</option>
-              <option>AI-Assisted Coding Cohort</option>
-            </select>
-          </label>
-          <label>
-            Completion date
-            <input id="certDate" type="date" required>
-          </label>
-        </div>
-        <div class="live-controls">
-          <button class="btn" type="submit">Create certificate</button>
-          <button id="certDownloadBtn" class="btn ghost" type="button" disabled>Download image</button>
-          <button id="certEmailBtn" class="btn ghost" type="button" disabled>Open email draft</button>
-        </div>
-        <p id="certIssueStatus" class="note" role="status"></p>
-      </form>
-
-      <div class="card">
-        <canvas id="certCanvas" width="1600" height="1130" style="width:100%;height:auto;border-radius:12px"></canvas>
-      </div>
-    </div>
   </main>
 
-  <script src="./config.js"></script>
-  <script src="./app.js"></script>
-  <script src="./cert-generator.js"></script>
-  <script type="module" src="./nav-auth.js?v=32"></script>
+  <script src="./config.js?v=42"></script>
+  <script src="./app.js?v=42"></script>
+  <script type="module" src="./nav-auth.js?v=42"></script>
+  <script>
+    (() => {
+      const form = document.getElementById("verifyForm");
+      const input = document.getElementById("verifyIdInput");
+      const out = document.getElementById("verifyResult");
+      const cfg = window.PRAXI_CONFIG || {};
+      if (!form) return;
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = input.value.trim().toUpperCase();
+        if (!id || !cfg.certIssuerUrl) {
+          out.textContent = "Certificate registry endpoint is not configured.";
+          return;
+        }
+        out.textContent = "Checking official registry...";
+        try {
+          const res = await fetch(cfg.certIssuerUrl + "?id=" + encodeURIComponent(id));
+          const data = await res.json();
+          out.textContent = data && data.valid
+            ? "VERIFIED: " + data.studentName + " — " + data.track + " (ID: " + data.certId + ")."
+            : "No matching certificate was found for " + id + ".";
+        } catch (_) {
+          out.textContent = "Could not reach the registry right now. Contact praxia21@gmail.com.";
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
-
-
 

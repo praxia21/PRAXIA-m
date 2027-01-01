@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="icon" type="image/svg+xml" href="./logo.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
+  <script>if(localStorage.getItem("praxi_signed_in")!=="1"){location.replace("./auth.html?next=./terms.html");}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -139,9 +140,10 @@
   <script src="./config.js"></script>
   <script src="./app.js"></script>
    <script src="./assistant.js"></script>
-  <script type="module" src="./nav-auth.js?v=32"></script>
+  <script type="module" src="./nav-auth.js?v=42"></script>
 </body>
 </html>
+
 
 
 
