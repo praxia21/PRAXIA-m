@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Certificates | PRAXI by PRAXIA</title>
+  <title>Issue Certificates (Admin) | PRAXI by PRAXIA</title>
   <link rel="icon" type="image/svg+xml" href="./logo.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=50">
+  <link rel="stylesheet" href="./styles.css?v=91">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -23,65 +23,90 @@
         <a href="./programme.html">Programme</a>
         <a href="./payments.html">Payments</a>
         <a href="./faq.html">FAQ</a>
-        <a href="./auth.html">Account</a>
+        <a href="./auth.html">Sign in</a>
       </div>
     </nav>
   </header>
 
   <main id="main" class="wrap section">
     <div class="heading">
-      <p class="eyebrow">ADMIN ONLY • OFFICIAL REGISTRY</p>
-      <h1>PRAXI Certificates</h1>
-      <p>Managed through your verified Google account (<strong>praxia21@gmail.com</strong>).</p>
+      <p class="eyebrow">ADMIN ONLY • 8-WEEK GRADUATION</p>
+      <h1>Issue Official Certificate</h1>
+      <p>Generate a graduate's official PRAXI completion certificate and email it directly to the student.</p>
     </div>
 
-    <div id="certAdminOnlyNotice" class="card form" style="max-width:520px">
-      <h3>Administrator sign-in required</h3>
-      <p class="note">Sign in with verified <strong>praxia21@gmail.com</strong> to access the certificate registry.</p>
-      <a class="btn" href="./auth.html?next=./certificates.html">Sign in with Google or Email ↗</a>
+    <div id="certAdminOnlyNotice" class="card form" style="max-width:520px" hidden>
+      <h3>Administrator access required</h3>
+      <p class="note">This page is restricted to <strong>praxia21@gmail.com</strong>.</p>
+      <a class="btn" href="./auth.html?next=./certificates.html">Sign in ↗</a>
     </div>
 
-    <form id="verifyForm" class="card form" style="max-width:520px" hidden>
-      <label>
-        Certificate ID
-        <input id="verifyIdInput" type="text" placeholder="e.g. PRAXI-C1-2027-A1B2C3" required>
-      </label>
-      <button class="btn" type="submit">Check certificate record</button>
-      <p id="verifyResult" class="note" role="status" aria-live="polite"></p>
-    </form>
+    <div id="certIssuerPanel" class="form" hidden>
+      <form id="certIssueForm" class="card form">
+        <h3>Graduate details</h3>
+        <div class="fields">
+          <label>
+            Student full name
+            <input id="certStudentName" type="text" placeholder="e.g. Chinedu Okafor" required>
+          </label>
+          <label>
+            Student email address
+            <input id="certStudentEmail" type="email" placeholder="student@example.com" required>
+          </label>
+          <label>
+            Completed track
+            <select id="certTrack" required>
+              <option>Frontend Web Development</option>
+              <option>Backend Development</option>
+              <option>Full-Stack Development</option>
+              <option>AI-Assisted Coding Cohort</option>
+            </select>
+          </label>
+          <label>
+            Completion date
+            <input id="certDate" type="date" required>
+          </label>
+        </div>
+        <label>
+          Certificate ID (leave blank to auto-generate)
+          <input id="certIdInput" type="text" placeholder="PRAXI-C1-2027-XXXXXX">
+        </label>
+        <div class="live-controls">
+          <button class="btn" type="submit">Generate &amp; send certificate</button>
+          <button id="certDownloadBtn" class="btn ghost" type="button" disabled>Download PNG</button>
+          <button id="certEmailBtn" class="btn ghost" type="button" disabled>Open student email draft ↗</button>
+        </div>
+        <p id="certIssueStatus" class="note" role="status" aria-live="polite">
+          Enter the approved graduate's details to generate their official certificate and dispatch it to their email.
+        </p>
+      </form>
+
+      <div class="card">
+        <h3>Official certificate preview</h3>
+        <canvas id="certCanvas" width="1600" height="1130" style="width:100%;height:auto;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:#0b0b18"></canvas>
+      </div>
+    </div>
   </main>
 
-  <script src="./config.js?v=50"></script>
-  <script src="./app.js?v=50"></script>
-  <script type="module" src="./nav-auth.js?v=50"></script>
-  <script>
-    (() => {
-      const form = document.getElementById("verifyForm");
-      const input = document.getElementById("verifyIdInput");
-      const out = document.getElementById("verifyResult");
-      const cfg = window.PRAXI_CONFIG || {};
-      if (!form) return;
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const id = input.value.trim().toUpperCase();
-        if (!id || !cfg.certIssuerUrl) {
-          out.textContent = "Certificate registry endpoint is not configured.";
-          return;
-        }
-        out.textContent = "Checking official registry...";
-        try {
-          const res = await fetch(cfg.certIssuerUrl + "?id=" + encodeURIComponent(id));
-          const data = await res.json();
-          out.textContent = data && data.valid
-            ? "VERIFIED: " + data.studentName + " — " + data.track + " (ID: " + data.certId + ")."
-            : "No matching certificate was found for " + id + ".";
-        } catch (_) {
-          out.textContent = "Could not reach the registry right now. Contact praxia21@gmail.com.";
-        }
-      });
-    })();
-  </script>
+  <footer>
+    <div class="wrap foot">
+      <a class="brand" href="./index.html">
+        <span class="mark" aria-hidden="true"><img src="./logo.svg" alt="" width="24" height="24"></span>
+        <span><b>PRAXI</b><small>BY PRAXIA</small></span>
+      </a>
+      <div class="foot-links">
+        <a href="./programme.html">Programme</a>
+        <a href="./payments.html">Payments</a>
+        <a href="./faq.html">FAQ</a>
+        <a href="mailto:praxia21@gmail.com">praxia21@gmail.com</a>
+      </div>
+      <span>© 2027 Praxia. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <script src="./config.js?v=91"></script>
+  <script src="./app.js?v=91"></script>
+  <script type="module" src="./nav-auth.js?v=91"></script>
+  <script type="module" src="./cert-issuer.js?v=91"></script>
 </body>
 </html>
-
-

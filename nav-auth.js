@@ -85,7 +85,7 @@ function renderState(signedIn, isAdmin, auth) {
 
   if (onCertPage) {
     const gate = document.getElementById("certAdminOnlyNotice");
-    const form = document.getElementById("verifyForm");
+    const form = document.getElementById("certIssuerPanel");
     if (gate) gate.hidden = isAdmin;
     if (form) form.hidden = !isAdmin;
   }
@@ -127,3 +127,4 @@ if (cfg.firebase && cfg.firebase.apiKey) {
     });
   } catch (_) {}
 }
+
