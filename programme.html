@@ -37,7 +37,7 @@
         <a href="./programme.html">Programme</a>
         <a href="./projects.html">Projects</a>
         <a href="./payments.html">Payments</a>
-        <a href="./certificates.html">Certificates</a>
+        <a href="./certificates.html" hidden>Certificates</a>
         <a href="./faq.html">FAQ</a>
         <a href="./auth.html">Account</a>
         <a href="./terms.html">Terms</a>
@@ -125,7 +125,7 @@
               <button id="adminStopBtn" class="btn ghost" type="button" hidden>End lesson</button>
             </div>
             <p id="adminStatus" class="note" role="status" aria-live="polite">
-              Initiating unlocks the class immediately on this device and opens the video room. To unlock for every student remotely, set active: true in config.js?v=26 and push.
+              Initiating unlocks the class immediately on this device and opens the video room. To unlock for every student remotely, set active: true in config.js?v=32 and push.
             </p>
           </form>
         </details>
@@ -250,7 +250,7 @@
       <div class="foot-links">
         <a href="./programme.html">Programme</a>
         <a href="./payments.html">Payments</a>
-        <a href="./certificates.html">Certificates</a>
+        <a href="./certificates.html" hidden>Certificates</a>
         <a href="./faq.html">FAQ</a>
         <a href="./auth.html">Account</a>
         <a href="mailto:praxia21@gmail.com">praxia21@gmail.com</a>
@@ -259,12 +259,14 @@
     </div>
   </footer>
 
-  <script src="./config.js?v=26"></script>
-  <script src="./app.js?v=26"></script>
+  <script src="./config.js?v=32"></script>
+  <script src="./app.js?v=32"></script>
    <script src="./assistant.js"></script>
   </script>
+  <script type="module" src="./nav-auth.js?v=32"></script>
 </body>
 </html>
+
 
 
 
