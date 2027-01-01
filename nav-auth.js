@@ -1,17 +1,16 @@
 ﻿import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const ADMIN_EMAIL = "praxia21@gmail.com";
 const page = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
 const onAuthPage = page === "auth.html";
 const onCertPage = page === "certificates.html";
 
-function removeAdminLinks() {
-  document.querySelectorAll("[data-admin-cert-link]").forEach((el) => el.remove());
+function removeInjectedItems() {
+  document.querySelectorAll("[data-admin-cert-link], [data-nav-logout-btn]").forEach((el) => el.remove());
 }
 
 function injectAdminLinks() {
-  removeAdminLinks();
   const navLinks = document.getElementById("links");
   if (navLinks) {
     const a = document.createElement("a");
@@ -32,7 +31,31 @@ function injectAdminLinks() {
   }
 }
 
-function applyUserState(user) {
+function injectLogoutButton(auth) {
+  const navLinks = document.getElementById("links");
+  if (!navLinks) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn small ghost";
+  btn.textContent = "Log out";
+  btn.setAttribute("data-nav-logout-btn", "1");
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    try {
+      localStorage.removeItem("praxi_signed_in");
+      localStorage.removeItem("praxi_user_role");
+    } catch (_) {}
+    try {
+      await signOut(auth);
+    } catch (_) {}
+    window.location.href = "./auth.html";
+  });
+  navLinks.append(btn);
+}
+
+function applyUserState(user, auth) {
+  removeInjectedItems();
+
   const signedIn = Boolean(user);
   const email = user && user.email ? String(user.email).trim().toLowerCase() : "";
   const isAdmin = Boolean(user && user.emailVerified === true && email === ADMIN_EMAIL);
@@ -48,11 +71,21 @@ function applyUserState(user) {
   } catch (_) {}
 
   document.querySelectorAll('#links a[href="./auth.html"], .foot-links a[href="./auth.html"]').forEach((el) => {
-    el.hidden = signedIn && !onAuthPage;
+    if (signedIn && !onAuthPage) {
+      el.hidden = true;
+    } else {
+      el.hidden = false;
+      el.textContent = "Sign in";
+    }
   });
 
-  if (isAdmin) injectAdminLinks();
-  else removeAdminLinks();
+  if (signedIn && auth) {
+    injectLogoutButton(auth);
+  }
+
+  if (isAdmin) {
+    injectAdminLinks();
+  }
 
   if (onCertPage) {
     const gate = document.getElementById("certAdminOnlyNotice");
@@ -62,7 +95,15 @@ function applyUserState(user) {
   }
 }
 
-removeAdminLinks();
+const cachedAdmin =
+  localStorage.getItem("praxi_signed_in") === "1" &&
+  localStorage.getItem("praxi_user_role") === "admin";
+if (onCertPage && cachedAdmin) {
+  const gate = document.getElementById("certAdminOnlyNotice");
+  const form = document.getElementById("verifyForm");
+  if (gate) gate.hidden = true;
+  if (form) form.hidden = false;
+}
 
 const cfg = window.PRAXI_CONFIG || {};
 if (cfg.firebase && cfg.firebase.apiKey) {
@@ -73,7 +114,7 @@ if (cfg.firebase && cfg.firebase.apiKey) {
       if (user) {
         try { await user.reload(); } catch (_) {}
       }
-      applyUserState(user);
+      applyUserState(user, auth);
     });
   } catch (_) {}
 }
