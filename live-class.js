@@ -8,7 +8,7 @@
   const roomSlug = String(liveCfg.roomName || "PRAXI-Cohort1-Live-Class")
     .trim()
     .replace(/[^a-zA-Z0-9_-]/g, "-");
-  const roomHost = "meet." + "jit.si";
+  const roomHost = "meet." + "ffmuc.net";
   const defaultRoomUrl = "https://" + roomHost + "/" + encodeURIComponent(roomSlug);
 
   function validUrl(u) {
@@ -20,9 +20,9 @@
     }
   }
 
-  const meetingUrl = validUrl(cfg.meetingUrl) ? cfg.meetingUrl : defaultRoomUrl;
   const storeKey = "praxi_live_started_" + roomSlug;
   const topicKey = "praxi_live_topic_" + roomSlug;
+  const urlKey = "praxi_live_url_" + roomSlug;
 
   const badge = byId("liveBadge");
   const help = byId("liveHelp");
@@ -35,6 +35,7 @@
   const adminForm = byId("adminLessonForm");
   const passInput = byId("adminPassInput");
   const topicInput = byId("adminTopicInput");
+  const urlInput = byId("adminUrlInput");
   const stopBtn = byId("adminStopBtn");
   const adminStatus = byId("adminStatus");
 
@@ -52,6 +53,13 @@
     try { localStorage.removeItem(k); } catch (_) {}
   }
 
+  function activeUrl() {
+    const saved = safeGet(urlKey);
+    if (saved && validUrl(saved)) return saved;
+    if (validUrl(cfg.meetingUrl)) return cfg.meetingUrl;
+    return defaultRoomUrl;
+  }
+
   function isLive() {
     return liveCfg.active === true || safeGet(storeKey) === "1";
   }
@@ -62,17 +70,18 @@
 
   function updateUI() {
     const live = isLive();
+    const url = activeUrl();
     if (topicEl) topicEl.textContent = currentTopic();
     if (badge) badge.textContent = live ? "LIVE NOW — Lesson started by admin" : "Waiting for admin to initiate lesson";
     if (help) {
       help.textContent = live
-        ? "Lesson is unlocked. Tap 'Enter live classroom ↗' to enter the room now, or load the player below."
+        ? "Lesson is unlocked. Tap 'Enter live classroom ↗' for full camera/mic/screen share, or load the player below."
         : "Students cannot start this class. Only the PRAXIA admin can initiate the lesson below.";
     }
 
     if (joinLink) {
       if (live) {
-        joinLink.href = meetingUrl;
+        joinLink.href = url;
         joinLink.textContent = "Enter live classroom ↗";
         joinLink.classList.remove("disabled-link");
         joinLink.removeAttribute("aria-disabled");
@@ -114,9 +123,10 @@
         playerBtn.textContent = "Load video player here";
         return;
       }
+      const url = activeUrl();
       const iframe = document.createElement("iframe");
-      const sep = meetingUrl.includes("?") ? "&" : "#";
-      iframe.src = meetingUrl + sep + "config.prejoinPageEnabled=true&config.startWithAudioMuted=true";
+      const sep = url.includes("?") ? "&" : "#";
+      iframe.src = url + sep + "config.prejoinPageEnabled=true&config.startWithAudioMuted=true&config.disableDeepLinking=true";
       iframe.title = "PRAXI Live Lesson";
       iframe.allow = "camera; microphone; fullscreen; display-capture; autoplay; clipboard-write";
       iframe.allowFullscreen = true;
@@ -157,13 +167,18 @@
         if (topicInput && topicInput.value.trim()) {
           safeSet(topicKey, topicInput.value.trim());
         }
+        if (urlInput && urlInput.value.trim() && validUrl(urlInput.value.trim())) {
+          safeSet(urlKey, urlInput.value.trim());
+        } else {
+          safeDel(urlKey);
+        }
         passInput.value = "";
         updateUI();
         if (adminStatus) {
           adminStatus.replaceChildren();
           const msg = document.createTextNode("Lesson started! ");
           const direct = document.createElement("a");
-          direct.href = meetingUrl;
+          direct.href = activeUrl();
           direct.target = "_blank";
           direct.rel = "noopener noreferrer";
           direct.className = "card-link";
@@ -182,6 +197,7 @@
     stopBtn.addEventListener("click", () => {
       safeDel(storeKey);
       safeDel(topicKey);
+      safeDel(urlKey);
       updateUI();
       if (adminStatus) adminStatus.textContent = "Lesson ended.";
     });
