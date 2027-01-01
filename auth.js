@@ -1,4 +1,4 @@
-﻿import { initializeApp, getApps, getApp } from "https://gstatic.com/firebase-app.js";
+﻿import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
   getAuth,
   onAuthStateChanged,
@@ -9,7 +9,7 @@ import {
   sendEmailVerification,
   sendPasswordResetEmail,
   signOut
-} from "https://gstatic.com/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const ADMIN_EMAIL = "praxia21@gmail.com";
 const GATE_KEY = "praxi_signed_in";
@@ -177,3 +177,4 @@ try {
 } catch (err) {
   setStatus("Setup error: " + (err && err.message ? err.message : String(err)));
 }
+
