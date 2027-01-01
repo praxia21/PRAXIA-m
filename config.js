@@ -33,7 +33,7 @@ window.PRAXI_CONFIG = {
     // { label: "X", url: "https://x.com" }
   ],
 
-  certIssuerUrl: "https://google.com",
+  certIssuerUrl: "https://script.google.com/macros/s/AKfycbxn8Nv7YYkxFimcAAfcTbYxg38GYvPT_CEfSepuY_xnzACO334Q085APfD470V5A2HV2A/exec",
 
   liveClass: {
     roomName: "PRAXI-Cohort1-2027-7K9M2Q",
@@ -69,5 +69,6 @@ window.PRAXI_CONFIG = {
     }
   ]
 };
+
 
 

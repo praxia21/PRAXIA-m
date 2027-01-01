@@ -1,6 +1,6 @@
-﻿import { initializeApp, getApps, getApp } from "https://gstatic.com/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://gstatic.com/firebase-auth.js";
-import { getFirestore, doc, onSnapshot, setDoc } from "https://gstatic.com/firebase-firestore.js";
+﻿import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const ADMIN_EMAIL = "praxia21@gmail.com";
 const cfg = window.PRAXI_CONFIG || {};
@@ -151,5 +151,6 @@ if (adminStatus) adminStatus.textContent = err && err.message ? err.message : "C
 }
 }
 render();
+
 
 
