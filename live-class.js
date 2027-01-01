@@ -1,6 +1,6 @@
-﻿import { initializeApp, getApps, getApp } from "https://https://gstatic.com/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://https://gstatic.com/firebase-auth.js";
-import { getFirestore, doc, onSnapshot, setDoc } from "https://https://gstatic.com/firebase-firestore.js";
+﻿import { initializeApp, getApps, getApp } from "https://gstatic.com/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://gstatic.com/firebase-auth.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://gstatic.com/firebase-firestore.js";
 
 const ADMIN_EMAIL = "praxia21@gmail.com";
 const cfg = window.PRAXI_CONFIG || {};
@@ -172,4 +172,5 @@ adminStatus.textContent = "Could not end lesson: " + (err && err.message ? err.m
 if (help) help.textContent = "Live class init error: " + (err && err.message ? err.message : String(err));
 }
 render();
+
 

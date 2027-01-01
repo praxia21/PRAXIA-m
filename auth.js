@@ -1,4 +1,4 @@
-﻿import { initializeApp, getApps, getApp } from "https://https://gstatic.com/firebase-app.js";
+﻿import { initializeApp, getApps, getApp } from "https://gstatic.com/firebase-app.js";
 import {
   getAuth,
   onAuthStateChanged,
@@ -7,7 +7,7 @@ import {
   sendEmailVerification,
   sendPasswordResetEmail,
   signOut
-} from "https://https://gstatic.com/firebase-auth.js";
+} from "https://gstatic.com/firebase-auth.js";
 
 const ADMIN_EMAIL = "praxia21@gmail.com";
 const byId = (id) => document.getElementById(id);
@@ -127,4 +127,5 @@ try {
 } catch (initErr) {
   setStatus("Setup error: " + (initErr && initErr.message ? initErr.message : String(initErr)));
 }
+
 
