@@ -1,20 +1,19 @@
-﻿import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+﻿import { initializeApp, getApps, getApp } from "https://gstatic.com/firebase-app.js";
 import {
   getAuth,
   onAuthStateChanged,
   GoogleAuthProvider,
   signInWithPopup,
-  signInWithRedirect,
-  getRedirectResult,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendEmailVerification,
   sendPasswordResetEmail,
   signOut
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+} from "https://gstatic.com/firebase-auth.js";
 
 const ADMIN_EMAIL = "praxia21@gmail.com";
 const GATE_KEY = "praxi_signed_in";
+const ROLE_KEY = "praxi_user_role";
 const byId = (id) => document.getElementById(id);
 
 const signedOutView = byId("signedOutView");
@@ -34,7 +33,7 @@ const verifyNote = byId("accountVerifyNote");
 const signOutBtn = byId("signOutBtn");
 
 let mode = "signin";
-let shouldRedirectAfterLogin = false;
+let redirectOnAuth = false;
 
 const nextParam = new URLSearchParams(window.location.search).get("next");
 const safeNext =
@@ -62,7 +61,7 @@ if (modeSignUp) modeSignUp.addEventListener("click", () => setMode("signup"));
 try {
   const cfg = window.PRAXI_CONFIG || {};
   if (!cfg.firebase || !cfg.firebase.apiKey) {
-    throw new Error("Firebase config is missing in config.js.");
+    throw new Error("Missing Firebase config in config.js.");
   }
 
   const app = getApps().length ? getApp() : initializeApp(cfg.firebase);
@@ -70,23 +69,18 @@ try {
   const googleProvider = new GoogleAuthProvider();
   googleProvider.setCustomParameters({ prompt: "select_account" });
 
-  getRedirectResult(auth)
-    .then((result) => {
-      if (result && result.user) {
-        shouldRedirectAfterLogin = true;
-      }
-    })
-    .catch((err) => {
-      setStatus("Google sign-in error: " + (err && err.message ? err.message : String(err)));
-    });
-
   onAuthStateChanged(auth, (user) => {
     if (user) {
-      try { sessionStorage.setItem(GATE_KEY, "1"); } catch (_) {}
       const email = String(user.email || "").trim();
-      const isAdmin = user.emailVerified === true && email.toLowerCase() === ADMIN_EMAIL;
+      const isAdmin =
+        user.emailVerified === true && email.toLowerCase() === ADMIN_EMAIL;
 
-      if (shouldRedirectAfterLogin) {
+      try {
+        localStorage.setItem(GATE_KEY, "1");
+        localStorage.setItem(ROLE_KEY, isAdmin ? "admin" : "student");
+      } catch (_) {}
+
+      if (redirectOnAuth) {
         window.location.replace(safeNext);
         return;
       }
@@ -97,11 +91,14 @@ try {
       if (emailText) emailText.textContent = email;
       if (verifyNote) {
         verifyNote.textContent = user.emailVerified
-          ? (isAdmin ? "Admin verified. Live class controls are unlocked on Programme." : "Signed in and verified.")
-          : "Verification email sent. Click the link in your inbox, then sign out and sign back in.";
+          ? (isAdmin ? "Admin verified. Go to Programme to initiate class." : "Signed in.")
+          : "Click the verification link sent to your email, then sign out and sign back in.";
       }
     } else {
-      try { sessionStorage.removeItem(GATE_KEY); } catch (_) {}
+      try {
+        localStorage.removeItem(GATE_KEY);
+        localStorage.removeItem(ROLE_KEY);
+      } catch (_) {}
       if (signedOutView) signedOutView.hidden = false;
       if (signedInView) signedInView.hidden = true;
     }
@@ -110,18 +107,14 @@ try {
   if (googleBtn) {
     googleBtn.addEventListener("click", async () => {
       googleBtn.disabled = true;
-      setStatus("Opening Google sign-in...");
-      shouldRedirectAfterLogin = true;
+      setStatus("Opening Google sign-in popup...");
+      redirectOnAuth = true;
       try {
         await signInWithPopup(auth, googleProvider);
       } catch (err) {
-        const code = err && err.code ? err.code : "";
-        if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
-          await signInWithRedirect(auth, googleProvider);
-          return;
-        }
-        shouldRedirectAfterLogin = false;
-        setStatus("Google sign-in error (" + code + "): " + (err && err.message ? err.message : String(err)));
+        redirectOnAuth = false;
+        const code = err && err.code ? err.code : "error";
+        setStatus("Google sign-in failed (" + code + "): " + (err && err.message ? err.message : String(err)));
       } finally {
         googleBtn.disabled = false;
       }
@@ -139,16 +132,16 @@ try {
         if (mode === "signup") {
           const cred = await createUserWithEmailAndPassword(auth, email, password);
           await sendEmailVerification(cred.user);
-          setStatus("Account created! Click the verification link sent to " + email + ", then sign out and sign back in.");
+          setStatus("Account created! Click the link sent to " + email + ", then sign out and sign back in.");
         } else {
-          shouldRedirectAfterLogin = true;
+          redirectOnAuth = true;
           await signInWithEmailAndPassword(auth, email, password);
         }
         if (passInput) passInput.value = "";
       } catch (err) {
-        shouldRedirectAfterLogin = false;
-        const code = err && err.code ? err.code : "";
-        setStatus("Auth error (" + code + "): " + (err && err.message ? err.message : String(err)));
+        redirectOnAuth = false;
+        const code = err && err.code ? err.code : "error";
+        setStatus("Auth failed (" + code + "): " + (err && err.message ? err.message : String(err)));
       } finally {
         if (submitBtn) submitBtn.disabled = false;
       }
@@ -159,25 +152,28 @@ try {
     resetBtn.addEventListener("click", async () => {
       const email = emailInput ? emailInput.value.trim() : "";
       if (!email) {
-        setStatus("Enter your email first, then click Send password reset email.");
+        setStatus("Enter your email address first.");
         return;
       }
       try {
         await sendPasswordResetEmail(auth, email);
         setStatus("Password reset link sent to " + email + ".");
       } catch (err) {
-        setStatus("Reset error: " + (err && err.message ? err.message : String(err)));
+        setStatus("Reset failed: " + (err && err.message ? err.message : String(err)));
       }
     });
   }
 
   if (signOutBtn) {
     signOutBtn.addEventListener("click", async () => {
-      shouldRedirectAfterLogin = false;
-      try { sessionStorage.removeItem(GATE_KEY); } catch (_) {}
+      redirectOnAuth = false;
+      try {
+        localStorage.removeItem(GATE_KEY);
+        localStorage.removeItem(ROLE_KEY);
+      } catch (_) {}
       await signOut(auth);
     });
   }
-} catch (initErr) {
-  setStatus("Setup error: " + (initErr && initErr.message ? initErr.message : String(initErr)));
+} catch (err) {
+  setStatus("Setup error: " + (err && err.message ? err.message : String(err)));
 }

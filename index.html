@@ -16,7 +16,7 @@
 
   <link rel="stylesheet" href="./styles.css">
   <script>
-    if (!sessionStorage.getItem("praxi_signed_in")) {
+    if (!localStorage.getItem("praxi_signed_in")) {
       window.location.replace("./auth.html?next=" + encodeURIComponent("./index.html"));
     }
   </script>
@@ -179,6 +179,7 @@
    <script src="./assistant.js"></script>
 </body>
 </html>
+
 
 
 

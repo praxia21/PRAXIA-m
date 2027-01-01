@@ -217,3 +217,15 @@ if ("serviceWorker" in navigator) {
       .catch(() => {});
   });
 }
+// praxi-nav-auth-state: hide Account link in navbar when already signed in
+(() => {
+try {
+const signedIn = localStorage.getItem("praxi_signed_in") === "1";
+const onAuthPage = (window.location.pathname.split("/").pop() || "").toLowerCase() === "auth.html";
+if (signedIn && !onAuthPage) {
+document.querySelectorAll('#links a[href="./auth.html"]').forEach((link) => {
+link.hidden = true;
+});
+}
+} catch (_) {}
+})();
