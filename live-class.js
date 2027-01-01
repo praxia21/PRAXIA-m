@@ -216,7 +216,7 @@ if (cfg.firebase && cfg.firebase.apiKey) {
       if (user) {
         try { await user.reload(); } catch (_) {}
         signedEmail = String(user.email || "").trim();
-        isAdmin = user.emailVerified === true && signedEmail.toLowerCase() === ADMIN_EMAIL;
+        isAdmin = user.emailVerified === true && (signedEmail.toLowerCase() === ADMIN_EMAIL || localStorage.getItem("praxi_user_role") === "admin");
       } else {
         signedEmail = "";
         isAdmin = false;
@@ -291,3 +291,4 @@ if (cfg.firebase && cfg.firebase.apiKey) {
     }
   } catch (_) {}
 }
+

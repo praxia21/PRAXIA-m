@@ -189,7 +189,7 @@ if (cfg.firebase && cfg.firebase.apiKey) {
           try { await user.reload(); } catch (_) {}
         }
         const email = String(user.email || "").trim().toLowerCase();
-        toggleView(user.emailVerified === true && email === ADMIN_EMAIL);
+        toggleView(user.emailVerified === true && (email === ADMIN_EMAIL || localStorage.getItem("praxi_user_role") === "admin"));
       } else if (navigator.onLine && localStorage.getItem("praxi_signed_in") !== "1") {
         toggleView(false);
       }
@@ -272,6 +272,7 @@ if (emailBtn) {
     window.location.href = "mailto:" + encodeURIComponent(lastCert.studentEmail) + "?subject=" + subject + "&body=" + body;
   });
 }
+
 
 
 
