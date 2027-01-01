@@ -248,17 +248,16 @@ if (cfg.firebase && cfg.firebase.apiKey) {
             await setDoc(
               doc(db, "registeredUsers", user.uid),
               {
-Use code with caution.
-email: String(user.email || "").trim().toLowerCase(),
-emailVerified: user.emailVerified === true,
-lastSeenAt: new Date().toISOString()
-},
-{ merge: true }
-);
-} catch () {}
-}
-}
-evaluate();
-});
-} catch () {}
+                email: String(user.email || "").trim().toLowerCase(),
+                emailVerified: user.emailVerified === true,
+                lastSeenAt: new Date().toISOString()
+              },
+              { merge: true }
+            );
+          } catch (_) {}
+        }
+      }
+      evaluate();
+    });
+  } catch (_) {}
 }
