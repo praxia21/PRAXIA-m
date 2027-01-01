@@ -26,7 +26,7 @@ window.PRAXI_CONFIG = {
   // Built-in free video conferencing (Jitsi Meet)
   liveClass: {
     active: false,
-    roomName: "PRAXI-Cohort1-Live-Class",
+    roomName: "PRAXI-Cohort1-2027-7K9M2Q",
     topic: "Weekly Live Debugging & Q&A",
     adminPassHash: "d2df6ecbeded04699d8753963997e03c05ec3f0c2c5ba1553340857a715cc1a3"
   },
@@ -59,6 +59,7 @@ window.PRAXI_CONFIG = {
     }
   ]
 };
+
 
 
 
