@@ -1,6 +1,6 @@
-﻿import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+﻿import { initializeApp, getApps, getApp } from "https://https://gstatic.com/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://https://gstatic.com/firebase-auth.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://https://gstatic.com/firebase-firestore.js";
 
 const ADMIN_EMAIL = "praxia21@gmail.com";
 const cfg = window.PRAXI_CONFIG || {};
@@ -33,11 +33,12 @@ const stopBtn = byId("adminStopBtn");
 const adminStatus = byId("adminStatus");
 
 let state = {
-  active: false,
+  active: liveCfg.active === true,
   topic: liveCfg.topic || "Weekly Live Debugging & Q&A",
   meetingUrl: validUrl(cfg.meetingUrl) ? cfg.meetingUrl : defaultRoomUrl
 };
 let isAdmin = false;
+let currentUserEmail = "";
 
 function render() {
   const url = validUrl(state.meetingUrl) ? state.meetingUrl : defaultRoomUrl;
@@ -48,9 +49,13 @@ function render() {
       : "Waiting for admin to start lesson";
   }
   if (help) {
-    help.textContent = state.active
-      ? "Lesson is live for all Cohort 1 students. Click 'Enter live classroom ↗' to join."
-      : "Only the verified praxia21@gmail.com admin account can start or end the live class.";
+    if (state.active) {
+      help.textContent = "Lesson is live. Click 'Enter live classroom ↗' to join.";
+    } else if (isAdmin) {
+      help.textContent = "Signed in as verified admin (" + currentUserEmail + "). Use the panel below to start the class.";
+    } else {
+      help.textContent = "Only verified admin praxia21@gmail.com can start class. Sign in on Account (auth.html) if you are the admin.";
+    }
   }
   if (joinLink) {
     if (state.active) {
@@ -59,10 +64,11 @@ function render() {
       joinLink.classList.remove("disabled-link");
       joinLink.removeAttribute("aria-disabled");
     } else {
-      joinLink.href = "#live";
-      joinLink.textContent = "Waiting for admin";
-      joinLink.classList.add("disabled-link");
-      joinLink.setAttribute("aria-disabled", "true");
+      joinLink.href = isAdmin ? url : "./auth.html";
+      joinLink.textContent = isAdmin ? "Preview classroom room ↗" : "Admin sign in to start";
+      joinLink.classList.toggle("disabled-link", !isAdmin);
+      if (isAdmin) joinLink.removeAttribute("aria-disabled");
+      else joinLink.setAttribute("aria-disabled", "true");
     }
   }
   if (adminDetails) {
@@ -74,13 +80,10 @@ function render() {
   }
 }
 
-if (joinLink) {
-  joinLink.addEventListener("click", (e) => {
-    if (!state.active) e.preventDefault();
-  });
-}
-
-if (cfg.firebase && cfg.firebase.apiKey) {
+try {
+  if (!cfg.firebase || !cfg.firebase.apiKey) {
+    throw new Error("Missing Firebase config in config.js.");
+  }
   const app = getApps().length ? getApp() : initializeApp(cfg.firebase);
   const auth = getAuth(app);
   const db = getFirestore(app);
@@ -99,58 +102,74 @@ if (cfg.firebase && cfg.firebase.apiKey) {
       }
       render();
     },
-    () => render()
+    (err) => {
+      if (adminStatus && isAdmin) {
+        adminStatus.textContent = "Firestore read error: " + (err && err.message ? err.message : String(err));
+      }
+      render();
+    }
+  );
+
+  onAuthStateChanged(auth, (user) => {
+    currentUserEmail = user && user.email ? user.email : "";
+    isAdmin = Boolean(
+      user &&
+      user.emailVerified === true &&
+      currentUserEmail.toLowerCase() === ADMIN_EMAIL
+    );
+    render();
+  });
+
+  if (adminForm) {
+    adminForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const custom = urlInput && urlInput.value.trim();
+      const targetUrl = custom && validUrl(custom) ? custom : defaultRoomUrl;
+      const nextTopic =
+        (topicInput && topicInput.value.trim()) ||
+        liveCfg.topic ||
+        "Weekly Live Debugging & Q&A";
+      try {
+        await setDoc(liveRef, {
+          active: true,
+          topic: nextTopic,
+          meetingUrl: targetUrl,
+          updatedAt: new Date().toISOString()
+        });
+        state = { active: true, topic: nextTopic, meetingUrl: targetUrl };
+        render();
+        window.location.assign(targetUrl);
+      } catch (err) {
+        if (adminStatus) {
+          adminStatus.textContent = "Could not save live state in Firestore: " + (err && err.message ? err.message : String(err));
+        }
+      }
+    });
+  }
+
+  if (stopBtn) {
+    stopBtn.addEventListener("click", async () => {
+      if (!isAdmin) return;
 Use code with caution.
-);
-onAuthStateChanged(auth, (user) => {
-isAdmin = Boolean(
-user &&
-user.emailVerified &&
-String(user.email || "").toLowerCase() === ADMIN_EMAIL
-);
-render();
-});
-if (adminForm) {
-adminForm.addEventListener("submit", async (e) => {
-e.preventDefault();
-if (!isAdmin) return;
-const custom = urlInput && urlInput.value.trim();
-const targetUrl = custom && validUrl(custom) ? custom : defaultRoomUrl;
-const nextTopic =
-(topicInput && topicInput.value.trim()) ||
-liveCfg.topic ||
-"Weekly Live Debugging & Q&A";
-try {
-await setDoc(liveRef, {
-active: true,
-topic: nextTopic,
-meetingUrl: targetUrl,
-updatedAt: new Date().toISOString()
-});
-if (adminStatus) adminStatus.textContent = "Lesson started for all students. Opening classroom...";
-window.location.assign(targetUrl);
-} catch (err) {
-if (adminStatus) adminStatus.textContent = err && err.message ? err.message : "Could not start lesson.";
-}
-});
-}
-if (stopBtn) {
-stopBtn.addEventListener("click", async () => {
-if (!isAdmin) return;
 try {
 await setDoc(
 liveRef,
 { active: false, updatedAt: new Date().toISOString() },
 { merge: true }
 );
+state.active = false;
+render();
 if (adminStatus) adminStatus.textContent = "Lesson ended for all students.";
 } catch (err) {
-if (adminStatus) adminStatus.textContent = err && err.message ? err.message : "Could not end lesson.";
+if (adminStatus) {
+adminStatus.textContent = "Could not end lesson: " + (err && err.message ? err.message : String(err));
+}
 }
 });
 }
+} catch (err) {
+if (help) help.textContent = "Live class init error: " + (err && err.message ? err.message : String(err));
 }
 render();
-
-
 

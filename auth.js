@@ -1,4 +1,4 @@
-﻿import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+﻿import { initializeApp, getApps, getApp } from "https://https://gstatic.com/firebase-app.js";
 import {
   getAuth,
   onAuthStateChanged,
@@ -7,13 +7,11 @@ import {
   sendEmailVerification,
   sendPasswordResetEmail,
   signOut
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+} from "https://https://gstatic.com/firebase-auth.js";
 
 const ADMIN_EMAIL = "praxia21@gmail.com";
-const cfg = window.PRAXI_CONFIG || {};
-const firebaseConfig = cfg.firebase || null;
-
 const byId = (id) => document.getElementById(id);
+
 const signedOutView = byId("signedOutView");
 const signedInView = byId("signedInView");
 const modeSignIn = byId("modeSignIn");
@@ -31,82 +29,102 @@ const signOutBtn = byId("signOutBtn");
 
 let mode = "signin";
 
+function setStatus(msg) {
+  if (statusEl) statusEl.textContent = msg;
+}
+
 function setMode(next) {
   mode = next;
   const isSignUp = mode === "signup";
-  submitBtn.textContent = isSignUp ? "Create account" : "Sign in";
-  passInput.autocomplete = isSignUp ? "new-password" : "current-password";
-  modeSignIn.classList.toggle("ghost", isSignUp);
-  modeSignUp.classList.toggle("ghost", !isSignUp);
-  statusEl.textContent = "";
+  if (submitBtn) submitBtn.textContent = isSignUp ? "Create account" : "Sign in";
+  if (passInput) passInput.autocomplete = isSignUp ? "new-password" : "current-password";
+  if (modeSignIn) modeSignIn.classList.toggle("ghost", isSignUp);
+  if (modeSignUp) modeSignUp.classList.toggle("ghost", !isSignUp);
+  setStatus("");
 }
 
-modeSignIn.addEventListener("click", () => setMode("signin"));
-modeSignUp.addEventListener("click", () => setMode("signup"));
+if (modeSignIn) modeSignIn.addEventListener("click", () => setMode("signin"));
+if (modeSignUp) modeSignUp.addEventListener("click", () => setMode("signup"));
 
-if (!firebaseConfig || !firebaseConfig.apiKey) {
-  statusEl.textContent = "Firebase config is missing in config.js.";
-} else {
-  const app = initializeApp(firebaseConfig);
+try {
+  const cfg = window.PRAXI_CONFIG || {};
+  const firebaseConfig = cfg.firebase;
+  if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.authDomain) {
+    throw new Error("Missing window.PRAXI_CONFIG.firebase in config.js.");
+  }
+
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   const auth = getAuth(app);
 
   onAuthStateChanged(auth, (user) => {
     if (user) {
-      signedOutView.hidden = true;
-      signedInView.hidden = false;
+      if (signedOutView) signedOutView.hidden = true;
+      if (signedInView) signedInView.hidden = false;
       const isAdmin =
-        user.emailVerified &&
-        String(user.email || "").toLowerCase() === ADMIN_EMAIL;
-      roleBadge.textContent = isAdmin ? "VERIFIED ADMIN ACCOUNT" : "STUDENT ACCOUNT";
-      emailText.textContent = user.email || "";
-      verifyNote.textContent = user.emailVerified
-        ? "Email verified."
-        : "Check your inbox and click the verification link, then sign out and sign back in.";
-    } else {
-      signedOutView.hidden = false;
-      signedInView.hidden = true;
-    }
-  });
-
-  authForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email = emailInput.value.trim();
-    const password = passInput.value;
-    submitBtn.disabled = true;
-    statusEl.textContent = mode === "signup" ? "Creating account..." : "Signing in...";
-    try {
-      if (mode === "signup") {
-        const cred = await createUserWithEmailAndPassword(auth, email, password);
-        await sendEmailVerification(cred.user);
-        statusEl.textContent = "Account created. Open your email inbox and click the verification link.";
-      } else {
-        await signInWithEmailAndPassword(auth, email, password);
-        statusEl.textContent = "Signed in.";
+        user.emailVerified === true &&
+        String(user.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+      if (roleBadge) {
+        roleBadge.textContent = isAdmin ? "VERIFIED ADMIN ACCOUNT" : "STUDENT ACCOUNT";
       }
-      passInput.value = "";
-    } catch (err) {
-      statusEl.textContent = err && err.message ? err.message : "Authentication failed.";
-    } finally {
-      submitBtn.disabled = false;
+      if (emailText) emailText.textContent = user.email || "";
+      if (verifyNote) {
+        verifyNote.textContent = user.emailVerified
+          ? "Email verified. Admin controls are unlocked on Programme."
+          : "Verification email sent. Click the link in your inbox, then Sign out and Sign back in.";
+      }
+    } else {
+      if (signedOutView) signedOutView.hidden = false;
+      if (signedInView) signedInView.hidden = true;
     }
   });
 
-  resetBtn.addEventListener("click", async () => {
-    const email = emailInput.value.trim();
-    if (!email) {
-      statusEl.textContent = "Enter your email address first, then click Send password reset email.";
-      return;
-    }
-    try {
-      await sendPasswordResetEmail(auth, email);
-      statusEl.textContent = "Password reset link sent to " + email + ".";
-    } catch (err) {
-      statusEl.textContent = err && err.message ? err.message : "Could not send reset email.";
-    }
-  });
+  if (authForm) {
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = emailInput ? emailInput.value.trim() : "";
+      const password = passInput ? passInput.value : "";
+      if (submitBtn) submitBtn.disabled = true;
+      setStatus(mode === "signup" ? "Creating account..." : "Signing in...");
+      try {
+        if (mode === "signup") {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          await sendEmailVerification(cred.user);
+          setStatus("Account created! Open your Gmail inbox, click the verification link, then Sign out and Sign back in.");
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          setStatus("Signed in.");
+        }
+        if (passInput) passInput.value = "";
+      } catch (err) {
+        const code = err && err.code ? err.code : "";
+        const msg = err && err.message ? err.message : String(err);
+        setStatus("Auth error" + (code ? " (" + code + ")" : "") + ": " + msg);
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  }
 
-  signOutBtn.addEventListener("click", () => signOut(auth));
+  if (resetBtn) {
+    resetBtn.addEventListener("click", async () => {
+      const email = emailInput ? emailInput.value.trim() : "";
+      if (!email) {
+        setStatus("Type your email first, then click Send password reset email.");
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        setStatus("Password reset link sent to " + email + ".");
+      } catch (err) {
+        setStatus("Reset error: " + (err && err.message ? err.message : String(err)));
+      }
+    });
+  }
+
+  if (signOutBtn) {
+    signOutBtn.addEventListener("click", () => signOut(auth));
+  }
+} catch (initErr) {
+  setStatus("Setup error: " + (initErr && initErr.message ? initErr.message : String(initErr)));
 }
-
-
 
