@@ -157,6 +157,23 @@ function drawCertificate(record) {
   ctx.stroke();
   ctx.fillStyle = "#f8fafc";
   ctx.font = "700 24px system-ui, -apple-system, Arial, sans-serif";
+  ctx.save();
+  ctx.strokeStyle = "#c4b5fd";
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(w - 535, 868);
+  ctx.bezierCurveTo(w - 505, 826, w - 480, 902, w - 455, 858);
+  ctx.bezierCurveTo(w - 432, 824, w - 418, 896, w - 392, 868);
+  ctx.bezierCurveTo(w - 368, 844, w - 352, 892, w - 322, 864);
+  ctx.bezierCurveTo(w - 292, 842, w - 266, 886, w - 224, 860);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(w - 510, 896);
+  ctx.bezierCurveTo(w - 415, 908, w - 310, 884, w - 216, 895);
+  ctx.stroke();
+  ctx.restore();
   ctx.fillText("Official Cohort Seal", w - 190, 956);
   ctx.fillStyle = "#94a3b8";
   ctx.font = "400 20px system-ui, -apple-system, Arial, sans-serif";
@@ -255,5 +272,6 @@ if (emailBtn) {
     window.location.href = "mailto:" + encodeURIComponent(lastCert.studentEmail) + "?subject=" + subject + "&body=" + body;
   });
 }
+
 
 
