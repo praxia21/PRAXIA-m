@@ -38,6 +38,7 @@ let state = {
   meetingUrl: validUrl(cfg.meetingUrl) ? cfg.meetingUrl : defaultRoomUrl
 };
 let isAdmin = false;
+let signedEmail = "";
 
 function render() {
   const url = validUrl(state.meetingUrl) ? state.meetingUrl : defaultRoomUrl;
@@ -48,11 +49,13 @@ function render() {
       : "Waiting for admin to start lesson";
   }
   if (help) {
-    help.textContent = state.active
-      ? "Lesson is live. Click 'Enter live classroom ↗' to join."
-      : isAdmin
-        ? "Signed in as verified admin (praxia21@gmail.com). Click 'Initiate & launch lesson ↗' below to start and enter the room."
-        : "Sign in with verified admin account (praxia21@gmail.com) on Account to start class.";
+    if (isAdmin) {
+      help.textContent = "Verified admin (" + signedEmail + "). Passcode is replaced by your verified login — click 'Initiate & launch lesson ↗' below.";
+    } else if (signedEmail) {
+      help.textContent = "Signed in as " + signedEmail + ". Only verified admin " + ADMIN_EMAIL + " can initiate the class.";
+    } else {
+      help.textContent = "Not signed in. Tap 'Admin sign in ↗' to log in as " + ADMIN_EMAIL + " (no passcode needed).";
+    }
   }
   if (joinLink) {
     if (state.active || isAdmin) {
@@ -62,7 +65,7 @@ function render() {
       joinLink.removeAttribute("aria-disabled");
     } else {
       joinLink.href = "./auth.html?next=./programme.html";
-      joinLink.textContent = "Sign in to join";
+      joinLink.textContent = "Admin sign in ↗";
       joinLink.classList.remove("disabled-link");
       joinLink.removeAttribute("aria-disabled");
     }
@@ -80,38 +83,36 @@ try {
   const app = getApps().length ? getApp() : initializeApp(cfg.firebase);
   const auth = getAuth(app);
   const db = getFirestore(app);
-  const liveRef = doc(db, "siteState", "liveClass");
-
-  onSnapshot(
-    liveRef,
-    (snap) => {
-      if (snap.exists()) {
-        const d = snap.data() || {};
-        state = {
-          active: d.active === true,
-          topic: d.topic || liveCfg.topic || "Weekly Live Debugging & Q&A",
-          meetingUrl: validUrl(d.meetingUrl) ? d.meetingUrl : defaultRoomUrl
-        };
-      }
-      render();
-    },
-    () => render()
-  );
-
-  onAuthStateChanged(auth, (user) => {
-    isAdmin = Boolean(
-      user &&
-      user.emailVerified === true &&
-      String(user.email || "").trim().toLowerCase() === ADMIN_EMAIL
-    );
-    render();
-  });
-
-  if (adminForm) {
-    adminForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!isAdmin) return;
 Use code with caution.
+const liveRef = doc(db, "siteState", "liveClass");
+onSnapshot(
+liveRef,
+(snap) => {
+if (snap.exists()) {
+const d = snap.data() || {};
+state = {
+active: d.active === true,
+topic: d.topic || liveCfg.topic || "Weekly Live Debugging & Q&A",
+meetingUrl: validUrl(d.meetingUrl) ? d.meetingUrl : defaultRoomUrl
+};
+}
+render();
+},
+() => render()
+);
+onAuthStateChanged(auth, (user) => {
+signedEmail = user && user.email ? String(user.email).trim() : "";
+isAdmin = Boolean(
+user &&
+user.emailVerified === true &&
+signedEmail.toLowerCase() === ADMIN_EMAIL
+);
+render();
+});
+if (adminForm) {
+adminForm.addEventListener("submit", async (e) => {
+e.preventDefault();
+if (!isAdmin) return;
 const custom = urlInput && urlInput.value.trim();
 const targetUrl = custom && validUrl(custom) ? custom : defaultRoomUrl;
 const nextTopic =
@@ -132,7 +133,7 @@ new Promise((resolve) => setTimeout(resolve, 2500))
 ]);
 } catch (err) {
 if (adminStatus) {
-adminStatus.textContent = "Firestore sync warning: " + (err && err.message ? err.message : String(err));
+adminStatus.textContent = "Firestore notice: " + (err && err.message ? err.message : String(err));
 }
 }
 window.location.assign(targetUrl);
@@ -152,7 +153,7 @@ liveRef,
 if (adminStatus) adminStatus.textContent = "Lesson ended.";
 } catch (err) {
 if (adminStatus) {
-adminStatus.textContent = "Could not update Firestore: " + (err && err.message ? err.message : String(err));
+adminStatus.textContent = "Could not end lesson: " + (err && err.message ? err.message : String(err));
 }
 }
 });
@@ -161,4 +162,3 @@ adminStatus.textContent = "Could not update Firestore: " + (err && err.message ?
 if (help) help.textContent = "Video setup notice: " + (err && err.message ? err.message : String(err));
 }
 render();
-

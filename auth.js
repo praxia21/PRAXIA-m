@@ -39,7 +39,7 @@ const nextParam = new URLSearchParams(window.location.search).get("next");
 const safeNext =
   nextParam && nextParam.startsWith("./") && !nextParam.startsWith("//")
     ? nextParam
-    : "./index.html";
+    : "./programme.html";
 
 function setStatus(msg) {
   if (statusEl) statusEl.textContent = msg;
@@ -91,8 +91,8 @@ try {
       if (emailText) emailText.textContent = email;
       if (verifyNote) {
         verifyNote.textContent = user.emailVerified
-          ? (isAdmin ? "Admin verified. Go to Programme to initiate class." : "Signed in.")
-          : "Click the verification link sent to your email, then sign out and sign back in.";
+          ? (isAdmin ? "Admin verified. Open Programme to initiate the live lesson." : "Signed in as student.")
+          : "Open your inbox and click the verification link, then sign out and sign back in.";
       }
     } else {
       try {
@@ -107,14 +107,14 @@ try {
   if (googleBtn) {
     googleBtn.addEventListener("click", async () => {
       googleBtn.disabled = true;
-      setStatus("Opening Google sign-in popup...");
+      setStatus("Opening Google sign-in...");
       redirectOnAuth = true;
       try {
         await signInWithPopup(auth, googleProvider);
       } catch (err) {
         redirectOnAuth = false;
         const code = err && err.code ? err.code : "error";
-        setStatus("Google sign-in failed (" + code + "): " + (err && err.message ? err.message : String(err)));
+        setStatus("Google sign-in failed (" + code + "). Make sure Google is enabled in Firebase Authentication.");
       } finally {
         googleBtn.disabled = false;
       }
@@ -132,7 +132,7 @@ try {
         if (mode === "signup") {
           const cred = await createUserWithEmailAndPassword(auth, email, password);
           await sendEmailVerification(cred.user);
-          setStatus("Account created! Click the link sent to " + email + ", then sign out and sign back in.");
+          setStatus("Account created! Click the verification link sent to " + email + ", then sign out and sign back in.");
         } else {
           redirectOnAuth = true;
           await signInWithEmailAndPassword(auth, email, password);
@@ -140,8 +140,14 @@ try {
         if (passInput) passInput.value = "";
       } catch (err) {
         redirectOnAuth = false;
-        const code = err && err.code ? err.code : "error";
-        setStatus("Auth failed (" + code + "): " + (err && err.message ? err.message : String(err)));
+        const code = err && err.code ? err.code : "";
+        if (code === "auth/invalid-credential") {
+          setStatus("No matching email/password found. Click 'Continue with Google' above, click 'Create account' if you haven't signed up yet, or click 'Send password reset email' to set a password.");
+        } else if (code === "auth/email-already-in-use") {
+          setStatus("That email already exists. Click 'Continue with Google' or 'Send password reset email' to set your password.");
+        } else {
+          setStatus("Auth error (" + code + "): " + (err && err.message ? err.message : String(err)));
+        }
       } finally {
         if (submitBtn) submitBtn.disabled = false;
       }
@@ -152,12 +158,12 @@ try {
     resetBtn.addEventListener("click", async () => {
       const email = emailInput ? emailInput.value.trim() : "";
       if (!email) {
-        setStatus("Enter your email address first.");
+        setStatus("Type your email address first, then click Send password reset email.");
         return;
       }
       try {
         await sendPasswordResetEmail(auth, email);
-        setStatus("Password reset link sent to " + email + ".");
+        setStatus("Password reset link sent to " + email + ". Check Inbox and Spam, set a new password, then sign in.");
       } catch (err) {
         setStatus("Reset failed: " + (err && err.message ? err.message : String(err)));
       }
@@ -177,4 +183,3 @@ try {
 } catch (err) {
   setStatus("Setup error: " + (err && err.message ? err.message : String(err)));
 }
-
