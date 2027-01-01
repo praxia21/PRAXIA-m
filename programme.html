@@ -93,14 +93,14 @@
 
       <div class="card classbox">
         <div>
-          <p class="note"><span id="liveDot" class="live" aria-hidden="true"></span><strong id="liveBadge">Waiting for admin to start lesson</strong></p>
+          <p class="note"><span id="liveDot" class="live" aria-hidden="true"></span><strong id="liveBadge">Waiting for admin to initiate lesson</strong></p>
           <h3>Cohort 1 Live Session</h3>
-          <p id="liveHelp">Only the PRAXIA admin can start the lesson. Once started, join buttons unlock here.</p>
+          <p id="liveHelp">Students cannot start this class. Only the PRAXIA admin can initiate the lesson below.</p>
         </div>
         <div class="live-controls">
-          <button id="toggleRoomBtn" class="btn" type="button" hidden>Load video player</button>
+          <button id="toggleRoomBtn" class="btn" type="button" hidden>Load video player here</button>
           <a id="meetingLink" class="btn ghost disabled-link" href="#live" target="_blank" rel="noopener noreferrer" aria-disabled="true">
-            Lesson not started
+            Waiting for admin
           </a>
         </div>
       </div>
@@ -108,19 +108,23 @@
       <div id="videoRoomWrap" class="video-room-wrap" hidden></div>
 
       <div class="card" style="margin-top:16px">
-        <details>
-          <summary style="cursor:pointer;font-weight:700">Admin lesson control (admin only)</summary>
+        <details id="adminPanelDetails">
+          <summary style="cursor:pointer;font-weight:700">Admin: Initiate lesson</summary>
           <form id="adminLessonForm" class="form" style="margin-top:12px">
+            <label>
+              Lesson topic (optional)
+              <input id="adminTopicInput" type="text" placeholder="e.g. Week 1 Live HTML & CSS Debugging">
+            </label>
             <label>
               Admin passcode
               <input id="adminPassInput" type="password" placeholder="Enter admin passcode" autocomplete="current-password" required>
             </label>
             <div class="live-controls">
-              <button id="adminStartBtn" class="btn" type="submit">Start lesson</button>
+              <button id="adminStartBtn" class="btn" type="submit">Initiate &amp; launch lesson ↗</button>
               <button id="adminStopBtn" class="btn ghost" type="button" hidden>End lesson</button>
             </div>
             <p id="adminStatus" class="note" role="status" aria-live="polite">
-              Unlock to test/start the session in this browser. To open for all students globally, set active: true in config.js and push.
+              Initiating unlocks the class immediately on this device and opens the video room. To unlock for every student remotely, set active: true in config.js?v=5 and push.
             </p>
           </form>
         </details>
@@ -252,9 +256,11 @@
     </div>
   </footer>
 
-  <script src="./config.js"></script>
-  <script src="./app.js"></script>
+  <script src="./config.js?v=5"></script>
+  <script src="./app.js?v=5"></script>
    <script src="./assistant.js"></script>
+  <script src="./live-class.js?v=5"></script>
 </body>
 </html>
+
 

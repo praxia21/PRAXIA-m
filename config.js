@@ -28,7 +28,7 @@ window.PRAXI_CONFIG = {
     active: false,
     roomName: "PRAXI-Cohort1-Live-Class",
     topic: "Weekly Live Debugging & Q&A",
-    adminPassHash: "3c11551b0f80a704416bdb3c88b9bf2f027d9033dfd98c6428cc1d4e1dc6cd4f"
+    adminPassHash: "d2df6ecbeded04699d8753963997e03c05ec3f0c2c5ba1553340857a715cc1a3"
   },
 
   // Read-only, low-data text tutorials. Copy one block to add a new lesson.
@@ -59,4 +59,5 @@ window.PRAXI_CONFIG = {
     }
   ]
 };
+
 
