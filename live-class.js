@@ -42,12 +42,22 @@
     adminDetails.open = true;
   }
 
+  function safeGet(k) {
+    try { return localStorage.getItem(k); } catch (_) { return null; }
+  }
+  function safeSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (_) {}
+  }
+  function safeDel(k) {
+    try { localStorage.removeItem(k); } catch (_) {}
+  }
+
   function isLive() {
-    return liveCfg.active === true || localStorage.getItem(storeKey) === "1";
+    return liveCfg.active === true || safeGet(storeKey) === "1";
   }
 
   function currentTopic() {
-    return localStorage.getItem(topicKey) || liveCfg.topic || "Weekly Live Debugging & Q&A";
+    return safeGet(topicKey) || liveCfg.topic || "Weekly Live Debugging & Q&A";
   }
 
   function updateUI() {
@@ -81,7 +91,7 @@
       if (playerBtn) playerBtn.textContent = "Load video player here";
     }
     if (stopBtn) {
-      stopBtn.hidden = localStorage.getItem(storeKey) !== "1";
+      stopBtn.hidden = safeGet(storeKey) !== "1";
     }
   }
 
@@ -90,7 +100,7 @@
       if (!isLive()) {
         e.preventDefault();
         if (adminDetails) adminDetails.open = true;
-        if (adminStatus) adminStatus.textContent = "Enter admin passcode PRAXIA21 below and click Initiate & launch lesson.";
+        if (adminStatus) adminStatus.textContent = "Enter admin passcode below and click Initiate & launch lesson.";
       }
     });
   }
@@ -125,47 +135,53 @@
       const digest = await window.crypto.subtle.digest("SHA-256", buf);
       return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
     }
-    return "";
+    return null;
   }
 
   if (adminForm && passInput) {
     adminForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const entered = passInput.value.trim();
-      const expected = String(liveCfg.adminPassHash || "").trim().toLowerCase();
-      if (!entered) {
-        if (adminStatus) adminStatus.textContent = "Enter your admin passcode first.";
-        return;
-      }
-      const hashed = await hashPasscode(entered);
-      if (expected && hashed && hashed !== expected) {
-        if (adminStatus) adminStatus.textContent = "Wrong passcode. Only the PRAXIA admin can initiate the lesson.";
-        return;
-      }
-      localStorage.setItem(storeKey, "1");
-      if (topicInput && topicInput.value.trim()) {
-        localStorage.setItem(topicKey, topicInput.value.trim());
-      }
-      passInput.value = "";
-      updateUI();
-      if (adminStatus) {
-        adminStatus.replaceChildren();
-        const msg = document.createTextNode("Lesson started! ");
-        const direct = document.createElement("a");
-        direct.href = meetingUrl;
-        direct.target = "_blank";
-        direct.rel = "noopener noreferrer";
-        direct.className = "card-link";
-        direct.textContent = "Tap here to enter the classroom now ↗";
-        adminStatus.append(msg, direct);
+      try {
+        const entered = passInput.value.trim().toUpperCase();
+        const expected = String(liveCfg.adminPassHash || "").trim().toLowerCase();
+        if (!entered) {
+          if (adminStatus) adminStatus.textContent = "Enter your admin passcode first.";
+          return;
+        }
+        const hashed = await hashPasscode(entered);
+        if (expected && hashed !== null && hashed !== expected) {
+          if (adminStatus) adminStatus.textContent = "Wrong passcode. Only the PRAXIA admin can initiate the lesson.";
+          return;
+        }
+        safeSet(storeKey, "1");
+        if (topicInput && topicInput.value.trim()) {
+          safeSet(topicKey, topicInput.value.trim());
+        }
+        passInput.value = "";
+        updateUI();
+        if (adminStatus) {
+          adminStatus.replaceChildren();
+          const msg = document.createTextNode("Lesson started! ");
+          const direct = document.createElement("a");
+          direct.href = meetingUrl;
+          direct.target = "_blank";
+          direct.rel = "noopener noreferrer";
+          direct.className = "card-link";
+          direct.textContent = "Tap here to enter the classroom now ↗";
+          adminStatus.append(msg, direct);
+        }
+      } catch (err) {
+        if (adminStatus) {
+          adminStatus.textContent = "Error starting lesson: " + (err && err.message ? err.message : String(err));
+        }
       }
     });
   }
 
   if (stopBtn) {
     stopBtn.addEventListener("click", () => {
-      localStorage.removeItem(storeKey);
-      localStorage.removeItem(topicKey);
+      safeDel(storeKey);
+      safeDel(topicKey);
       updateUI();
       if (adminStatus) adminStatus.textContent = "Lesson ended.";
     });
