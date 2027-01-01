@@ -39,6 +39,7 @@ let state = {
 };
 let isAdmin = false;
 let signedEmail = "";
+let emailVerified = false;
 
 function render() {
   const url = validUrl(state.meetingUrl) ? state.meetingUrl : defaultRoomUrl;
@@ -50,11 +51,13 @@ function render() {
   }
   if (help) {
     if (isAdmin) {
-      help.textContent = "Verified admin (" + signedEmail + "). Passcode is replaced by your verified login — click 'Initiate & launch lesson ↗' below.";
+      help.textContent = "Verified admin ready (" + signedEmail + "). Click 'Initiate & launch lesson ↗' below.";
+    } else if (signedEmail && signedEmail.toLowerCase() === ADMIN_EMAIL && !emailVerified) {
+      help.textContent = "Signed in as " + signedEmail + ", but email is NOT verified yet. Open your Gmail inbox, click the verification link, then refresh this page.";
     } else if (signedEmail) {
-      help.textContent = "Signed in as " + signedEmail + ". Only verified admin " + ADMIN_EMAIL + " can initiate the class.";
+      help.textContent = "Signed in as " + signedEmail + ". Only " + ADMIN_EMAIL + " can initiate the lesson.";
     } else {
-      help.textContent = "Not signed in. Tap 'Admin sign in ↗' to log in as " + ADMIN_EMAIL + " (no passcode needed).";
+      help.textContent = "Not signed in. Tap 'Admin sign in ↗' and sign in with " + ADMIN_EMAIL + ".";
     }
   }
   if (joinLink) {
@@ -83,82 +86,103 @@ try {
   const app = getApps().length ? getApp() : initializeApp(cfg.firebase);
   const auth = getAuth(app);
   const db = getFirestore(app);
-Use code with caution.
-const liveRef = doc(db, "siteState", "liveClass");
-onSnapshot(
-liveRef,
-(snap) => {
-if (snap.exists()) {
-const d = snap.data() || {};
-state = {
-active: d.active === true,
-topic: d.topic || liveCfg.topic || "Weekly Live Debugging & Q&A",
-meetingUrl: validUrl(d.meetingUrl) ? d.meetingUrl : defaultRoomUrl
-};
-}
-render();
-},
-() => render()
-);
-onAuthStateChanged(auth, (user) => {
-signedEmail = user && user.email ? String(user.email).trim() : "";
-isAdmin = Boolean(
-user &&
-user.emailVerified === true &&
-signedEmail.toLowerCase() === ADMIN_EMAIL
-);
-render();
-});
-if (adminForm) {
-adminForm.addEventListener("submit", async (e) => {
-e.preventDefault();
-if (!isAdmin) return;
-const custom = urlInput && urlInput.value.trim();
-const targetUrl = custom && validUrl(custom) ? custom : defaultRoomUrl;
-const nextTopic =
-(topicInput && topicInput.value.trim()) ||
-liveCfg.topic ||
-"Weekly Live Debugging & Q&A";
-state = { active: true, topic: nextTopic, meetingUrl: targetUrl };
-render();
-try {
-await Promise.race([
-setDoc(liveRef, {
-active: true,
-topic: nextTopic,
-meetingUrl: targetUrl,
-updatedAt: new Date().toISOString()
-}),
-new Promise((resolve) => setTimeout(resolve, 2500))
-]);
+  const liveRef = doc(db, "siteState", "liveClass");
+
+  onSnapshot(
+    liveRef,
+    (snap) => {
+      if (snap.exists()) {
+        const d = snap.data() || {};
+        state = {
+          active: d.active === true,
+          topic: d.topic || liveCfg.topic || "Weekly Live Debugging & Q&A",
+          meetingUrl: validUrl(d.meetingUrl) ? d.meetingUrl : defaultRoomUrl
+        };
+      }
+      render();
+    },
+    (err) => {
+      if (adminStatus) {
+        adminStatus.textContent = "Firestore read notice: " + (err && err.message ? err.message : String(err));
+      }
+      render();
+    }
+  );
+
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      try { await user.reload(); } catch (_) {}
+      signedEmail = String(user.email || "").trim();
+      emailVerified = user.emailVerified === true;
+      isAdmin = emailVerified && signedEmail.toLowerCase() === ADMIN_EMAIL;
+    } else {
+      signedEmail = "";
+      emailVerified = false;
+      isAdmin = false;
+    }
+    render();
+  });
+
+  if (adminForm) {
+    adminForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdmin) {
+        if (adminStatus) {
+          adminStatus.textContent = "Blocked: signedEmail=" + (signedEmail || "none") + ", emailVerified=" + emailVerified + ".";
+        }
+        return;
+      }
+
+      const custom = urlInput && urlInput.value.trim();
+      const targetUrl = custom && validUrl(custom) ? custom : defaultRoomUrl;
+      const nextTopic =
+        (topicInput && topicInput.value.trim()) ||
+        liveCfg.topic ||
+        "Weekly Live Debugging & Q&A";
+
+      state = { active: true, topic: nextTopic, meetingUrl: targetUrl };
+      render();
+
+      if (adminStatus) adminStatus.textContent = "Starting lesson and opening classroom...";
+
+      try {
+        await setDoc(liveRef, {
+          active: true,
+          topic: nextTopic,
+          meetingUrl: targetUrl,
+          updatedAt: new Date().toISOString()
+        });
+      } catch (err) {
+        if (adminStatus) {
+          adminStatus.textContent = "Firestore write error (" + (err && err.code ? err.code : "err") + "): " + (err && err.message ? err.message : String(err));
+        }
+      }
+
+      window.location.assign(targetUrl);
+    });
+  }
+
+  if (stopBtn) {
+    stopBtn.addEventListener("click", async () => {
+      if (!isAdmin) return;
+      state.active = false;
+      render();
+      try {
+        await setDoc(
+          liveRef,
+          { active: false, updatedAt: new Date().toISOString() },
+          { merge: true }
+        );
+        if (adminStatus) adminStatus.textContent = "Lesson ended for all students.";
+      } catch (err) {
+        if (adminStatus) {
+          adminStatus.textContent = "Firestore stop error: " + (err && err.message ? err.message : String(err));
+        }
+      }
+    });
+  }
 } catch (err) {
-if (adminStatus) {
-adminStatus.textContent = "Firestore notice: " + (err && err.message ? err.message : String(err));
+  if (help) help.textContent = "Live class error: " + (err && err.message ? err.message : String(err));
 }
-}
-window.location.assign(targetUrl);
-});
-}
-if (stopBtn) {
-stopBtn.addEventListener("click", async () => {
-if (!isAdmin) return;
-state.active = false;
-render();
-try {
-await setDoc(
-liveRef,
-{ active: false, updatedAt: new Date().toISOString() },
-{ merge: true }
-);
-if (adminStatus) adminStatus.textContent = "Lesson ended.";
-} catch (err) {
-if (adminStatus) {
-adminStatus.textContent = "Could not end lesson: " + (err && err.message ? err.message : String(err));
-}
-}
-});
-}
-} catch (err) {
-if (help) help.textContent = "Video setup notice: " + (err && err.message ? err.message : String(err));
-}
+
 render();
