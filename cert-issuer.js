@@ -145,10 +145,10 @@ function drawCertificate(record) {
   ctx.quadraticCurveTo(385, 892, 528, 899);
   ctx.stroke();
   ctx.restore();
-  ctx.fillText("PRAXIA Programme Lead", 190, 956);
+  ctx.fillText("Office of the Programme Director", 190, 956);
   ctx.fillStyle = "#94a3b8";
   ctx.font = "400 20px system-ui, -apple-system, Arial, sans-serif";
-  ctx.fillText("praxia21@gmail.com", 190, 990);
+  ctx.fillText("PRAXIA Academy • Academic Board", 190, 990);
 
   ctx.textAlign = "right";
   ctx.beginPath();
@@ -255,4 +255,5 @@ if (emailBtn) {
     window.location.href = "mailto:" + encodeURIComponent(lastCert.studentEmail) + "?subject=" + subject + "&body=" + body;
   });
 }
+
 

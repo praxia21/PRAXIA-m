@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "praxi-app-20270102001534";
+﻿const CACHE_NAME = "praxi-app-20270102001832";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -65,6 +65,7 @@ self.addEventListener("fetch", (event) => {
       )
   );
 });
+
 
 
 
