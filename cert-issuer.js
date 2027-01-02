@@ -1,7 +1,9 @@
 ﻿import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const ADMIN_EMAIL = "praxia21@gmail.com";
+const LOCAL_REGISTRY_KEY = "praxi_issued_certificates_v1";
 const cfg = window.PRAXI_CONFIG || {};
 const byId = (id) => document.getElementById(id);
 
@@ -17,11 +19,15 @@ const downloadBtn = byId("certDownloadBtn");
 const emailBtn = byId("certEmailBtn");
 const statusEl = byId("certIssueStatus");
 const canvas = byId("certCanvas");
+const verifyForm = byId("adminVerifyForm");
+const verifyInput = byId("adminVerifyIdInput");
+const verifyStatus = byId("adminVerifyStatus");
 
 let isAdmin =
   localStorage.getItem("praxi_signed_in") === "1" &&
   localStorage.getItem("praxi_user_role") === "admin";
 let lastCert = null;
+let db = null;
 
 if (dateInput && !dateInput.value) {
   dateInput.value = new Date().toISOString().slice(0, 10);
@@ -34,6 +40,24 @@ function toggleView(allowed) {
 }
 
 toggleView(isAdmin);
+
+function readLocalRegistry() {
+  try {
+    const raw = localStorage.getItem(LOCAL_REGISTRY_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveLocalCertificate(record) {
+  try {
+    const all = readLocalRegistry();
+    all[record.certId] = record;
+    localStorage.setItem(LOCAL_REGISTRY_KEY, JSON.stringify(all));
+  } catch (_) {}
+}
 
 function makeCertId() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -54,7 +78,7 @@ function makeCertId() {
 
 function formatReadableDate(iso) {
   const parts = String(iso || "").split("-");
-  if (parts.length !== 3) return iso;
+  if (parts.length !== 3) return String(iso || "");
   const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 }
@@ -65,11 +89,9 @@ function drawCertificate(record) {
   const w = canvas.width;
   const h = canvas.height;
 
-  // Crisp white paper background
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, w, h);
 
-  // Double black ink border
   ctx.strokeStyle = "#111111";
   ctx.lineWidth = 8;
   ctx.strokeRect(44, 44, w - 88, h - 88);
@@ -78,7 +100,6 @@ function drawCertificate(record) {
   ctx.lineWidth = 2;
   ctx.strokeRect(66, 66, w - 132, h - 132);
 
-  // Header & title in black ink
   ctx.textAlign = "center";
   ctx.fillStyle = "#111111";
   ctx.font = "700 26px Georgia, 'Times New Roman', serif";
@@ -115,7 +136,6 @@ function drawCertificate(record) {
   ctx.font = "400 23px Georgia, 'Times New Roman', serif";
   ctx.fillText("Issued on " + formatReadableDate(record.date) + "   •   Certificate ID: " + record.certId, w / 2, 738);
 
-  // Official circular ink stamp in bottom center
   const sx = w / 2;
   const sy = 900;
   ctx.save();
@@ -140,7 +160,6 @@ function drawCertificate(record) {
   ctx.fillText("VERIFIED • " + new Date().getFullYear(), 0, 42);
   ctx.restore();
 
-  // Left signatory line & fixed black-ink signature
   ctx.textAlign = "left";
   ctx.strokeStyle = "#111111";
   ctx.lineWidth = 2;
@@ -177,7 +196,6 @@ function drawCertificate(record) {
   ctx.font = "400 19px Georgia, 'Times New Roman', serif";
   ctx.fillText("PRAXIA Academy • Academic Board", 150, 988);
 
-  // Right signatory line & distinct second black-ink signature
   ctx.textAlign = "right";
   ctx.strokeStyle = "#111111";
   ctx.lineWidth = 2;
@@ -211,9 +229,11 @@ function drawCertificate(record) {
   ctx.font = "400 19px Georgia, 'Times New Roman', serif";
   ctx.fillText("Verified Capstone Approval", w - 150, 988);
 }
+
 if (cfg.firebase && cfg.firebase.apiKey) {
   try {
     const app = getApps().length ? getApp() : initializeApp(cfg.firebase);
+    db = getFirestore(app);
     onAuthStateChanged(getAuth(app), async (user) => {
       if (user) {
         if (navigator.onLine) {
@@ -240,14 +260,30 @@ if (form) {
     const certId = (idInput.value.trim() || makeCertId()).toUpperCase();
     idInput.value = certId;
 
-    lastCert = { studentName, studentEmail, track, date, certId };
-    drawCertificate(lastCert);
+    const record = {
+      certId,
+      studentName,
+      studentEmail,
+      track,
+      date,
+      issuedAt: new Date().toISOString()
+    };
+    lastCert = record;
+    drawCertificate(record);
+    saveLocalCertificate(record);
+
     if (downloadBtn) downloadBtn.disabled = false;
     if (emailBtn) emailBtn.disabled = false;
 
-    const pngDataUrl = canvas ? canvas.toDataURL("image/png") : "";
-    let message = "Official certificate generated (" + certId + "). Download PNG or click Open student email draft.";
+    let savedInCloud = false;
+    if (db) {
+      try {
+        await setDoc(doc(db, "issuedCertificates", certId), record);
+        savedInCloud = true;
+      } catch (_) {}
+    }
 
+    const pngDataUrl = canvas ? canvas.toDataURL("image/png") : "";
     if (cfg.certIssuerUrl) {
       try {
         await fetch(cfg.certIssuerUrl, {
@@ -265,74 +301,104 @@ if (form) {
             certificatePngBase64: pngDataUrl
           })
         });
-        message = "Certificate generated (" + certId + ") and sent to your Apps Script email issuer for " + studentEmail + ". You can also download the PNG copy below.";
       } catch (_) {}
     }
 
-    if (statusEl) statusEl.textContent = message;
+    if (statusEl) {
+      statusEl.textContent = savedInCloud
+        ? "Certificate " + certId + " generated and registered in Firestore for instant verification."
+        : "Certificate " + certId + " generated and saved locally for verification. Publish the issuedCertificates Firestore rule to sync across devices.";
+    }
   });
 }
 
-if (downloadBtn) {
-  downloadBtn.addEventListener("click", () => {
-    if (!lastCert || !canvas) return;
-    const a = document.createElement("a");
-    a.download = lastCert.certId + "-" + lastCert.studentName.replace(/[^a-zA-Z0-9]+/g, "-") + ".png";
-    a.href = canvas.toDataURL("image/png");
-    a.click();
-  });
+Use code with caution.
+async function lookupCertificate(id) {
+if (db) {
+try {
+const snap = await getDoc(doc(db, "issuedCertificates", id));
+if (snap.exists()) {
+return snap.data();
 }
-
-if (emailBtn) {
-  emailBtn.addEventListener("click", () => {
-    if (!lastCert) return;
-    const subject = encodeURIComponent("Official PRAXI Certificate of Completion (" + lastCert.certId + ")");
-    const body = encodeURIComponent([
-      "Congratulations " + lastCert.studentName + ",",
-      "",
-      "Your 8-week PRAXI capstone project has been reviewed and approved.",
-      "Track: " + lastCert.track,
-      "Completion date: " + formatReadableDate(lastCert.date),
-      "Certificate ID: " + lastCert.certId,
-      "",
-      "Your official certificate image is attached to this email.",
-      "",
-      "Best regards,",
-      "PRAXIA Team (praxia21@gmail.com)"
-    ].join("\n"));
-    window.location.href = "mailto:" + encodeURIComponent(lastCert.studentEmail) + "?subject=" + subject + "&body=" + body;
-  });
+} catch (_) {}
 }
-
-
-
-
-
-
-const verifyForm = byId("adminVerifyForm");
-const verifyInput = byId("adminVerifyIdInput");
-const verifyStatus = byId("adminVerifyStatus");
+const localHit = readLocalRegistry()[id];
+if (localHit) {
+return localHit;
+}
+try {
+const res = await fetch("./certificates.json", { cache: "no-store" });
+if (res.ok) {
+const data = await res.json();
+const list = Array.isArray(data) ? data : (Array.isArray(data.certificates) ? data.certificates : Object.values(data || {}));
+const match = list.find((item) => item && String(item.certId || item.id || "").trim().toUpperCase() === id);
+if (match) {
+return {
+certId: String(match.certId || match.id).trim().toUpperCase(),
+studentName: match.studentName || match.name || "Graduate",
+track: match.track || "PRAXI Cohort",
+date: match.completionDate || match.date || ""
+};
+}
+}
+} catch (_) {}
+if (cfg.certIssuerUrl) {
+try {
+const res = await fetch(cfg.certIssuerUrl + "?id=" + encodeURIComponent(id));
+const data = await res.json();
+if (data && data.valid) {
+return {
+certId: String(data.certId || id).trim().toUpperCase(),
+studentName: data.studentName || "Graduate",
+track: data.track || "PRAXI Cohort",
+date: data.completionDate || data.date || ""
+};
+}
+} catch (_) {}
+}
+return null;
+}
 if (verifyForm && verifyInput) {
-  verifyForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!isAdmin) return;
-    const id = verifyInput.value.trim().toUpperCase();
-    if (!id) return;
-    if (!cfg.certIssuerUrl) {
-      if (verifyStatus) verifyStatus.textContent = "Certificate registry URL is not configured.";
-      return;
-    }
-    if (verifyStatus) verifyStatus.textContent = "Checking certificate " + id + "...";
-    try {
-      const res = await fetch(cfg.certIssuerUrl + "?id=" + encodeURIComponent(id));
-      const data = await res.json();
-      if (verifyStatus) {
-        verifyStatus.textContent = data && data.valid
-          ? "VERIFIED: " + data.studentName + " — " + data.track + " (ID: " + data.certId + ")."
-          : "No matching certificate found for " + id + ".";
-      }
-    } catch (_) {
-      if (verifyStatus) verifyStatus.textContent = "Could not verify " + id + " right now. Confirm doGet(e) is deployed on your Apps Script endpoint.";
-    }
-  });
+verifyForm.addEventListener("submit", async (e) => {
+e.preventDefault();
+if (!isAdmin) return;
+const id = verifyInput.value.trim().toUpperCase();
+if (!id) return;
+if (verifyStatus) verifyStatus.textContent = "Checking certificate " + id + "...";
+const found = await lookupCertificate(id);
+if (verifyStatus) {
+verifyStatus.textContent = found
+? "VERIFIED: " + found.studentName + " — " + found.track + (found.date ? " (" + formatReadableDate(found.date) + ")" : "") + " [ID: " + found.certId + "]"
+: "No issued certificate found for " + id + ".";
+}
+});
+}
+if (downloadBtn) {
+downloadBtn.addEventListener("click", () => {
+if (!lastCert || !canvas) return;
+const a = document.createElement("a");
+a.download = lastCert.certId + "-" + lastCert.studentName.replace(/[^a-zA-Z0-9]+/g, "-") + ".png";
+a.href = canvas.toDataURL("image/png");
+a.click();
+});
+}
+if (emailBtn) {
+emailBtn.addEventListener("click", () => {
+if (!lastCert) return;
+const subject = encodeURIComponent("Official PRAXI Certificate of Completion (" + lastCert.certId + ")");
+const body = encodeURIComponent([
+"Congratulations " + lastCert.studentName + ",",
+"",
+"Your 8-week PRAXI capstone project has been reviewed and approved.",
+"Track: " + lastCert.track,
+"Completion date: " + formatReadableDate(lastCert.date),
+"Certificate ID: " + lastCert.certId,
+"",
+"Your official certificate image is attached to this email.",
+"",
+"Best regards,",
+"PRAXIA Team (praxia21@gmail.com)"
+].join("\n"));
+window.location.href = "mailto:" + encodeURIComponent(lastCert.studentEmail) + "?subject=" + subject + "&body=" + body;
+});
 }
