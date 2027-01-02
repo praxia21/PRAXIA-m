@@ -312,7 +312,6 @@ if (form) {
   });
 }
 
-Use code with caution.
 async function lookupCertificate(id) {
 if (db) {
 try {
