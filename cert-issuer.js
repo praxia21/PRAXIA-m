@@ -308,3 +308,31 @@ if (emailBtn) {
 
 
 
+
+const verifyForm = byId("adminVerifyForm");
+const verifyInput = byId("adminVerifyIdInput");
+const verifyStatus = byId("adminVerifyStatus");
+if (verifyForm && verifyInput) {
+  verifyForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+    const id = verifyInput.value.trim().toUpperCase();
+    if (!id) return;
+    if (!cfg.certIssuerUrl) {
+      if (verifyStatus) verifyStatus.textContent = "Certificate registry URL is not configured.";
+      return;
+    }
+    if (verifyStatus) verifyStatus.textContent = "Checking certificate " + id + "...";
+    try {
+      const res = await fetch(cfg.certIssuerUrl + "?id=" + encodeURIComponent(id));
+      const data = await res.json();
+      if (verifyStatus) {
+        verifyStatus.textContent = data && data.valid
+          ? "VERIFIED: " + data.studentName + " — " + data.track + " (ID: " + data.certId + ")."
+          : "No matching certificate found for " + id + ".";
+      }
+    } catch (_) {
+      if (verifyStatus) verifyStatus.textContent = "Could not verify " + id + " right now. Confirm doGet(e) is deployed on your Apps Script endpoint.";
+    }
+  });
+}

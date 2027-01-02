@@ -6,7 +6,7 @@
   <title>Issue Certificates (Admin) | PRAXI by PRAXIA</title>
   <link rel="icon" type="image/svg+xml" href="./logo.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=98">
+  <link rel="stylesheet" href="./styles.css?v=99">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -94,6 +94,18 @@
         <p id="manageAdminsStatus" class="note" role="status" aria-live="polite"></p>
       </div>
 
+      <div id="adminVerifyCertCard" class="card form">
+        <h3>Verify certificate (Admin only)</h3>
+        <form id="adminVerifyForm" class="form">
+          <label>
+            Certificate ID
+            <input id="adminVerifyIdInput" type="text" placeholder="e.g. PRAXI-C1-2027-XXXXXX" required>
+          </label>
+          <button class="btn small" type="submit">Verify certificate</button>
+          <p id="adminVerifyStatus" class="note" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
       <div class="card">
         <h3>Official certificate preview</h3>
         <canvas id="certCanvas" width="1600" height="1130" style="width:100%;height:auto;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:#ffffff"></canvas>
@@ -117,11 +129,12 @@
     </div>
   </footer>
 
-  <script src="./config.js?v=98"></script>
-  <script src="./app.js?v=98"></script>
-  <script type="module" src="./nav-auth.js?v=98"></script>
-  <script type="module" src="./cert-issuer.js?v=98"></script>
+  <script src="./config.js?v=99"></script>
+  <script src="./app.js?v=99"></script>
+  <script type="module" src="./nav-auth.js?v=99"></script>
+  <script type="module" src="./cert-issuer.js?v=99"></script>
 </body>
 </html>
+
 
 
